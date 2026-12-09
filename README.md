@@ -41,10 +41,35 @@ The portal currently lists the following progression:
 | 2 | Telegram Group Links and GMeet Live Class Link | Completed; records course communication and live-session access. |
 | 3 | Pre Read: Git and Python Essentials | Completed; establishes Git and Python prerequisites. |
 | 4 | SKY FALL: Developer Readiness | Completed; applies prerequisite skills in an incident-repair simulation. |
-| 5 | Models and Agents | Current module; start with Tokens and Embeddings. |
-| 6 onward | Remaining sessions | 8 sessions or chapter areas remain; titles should be added as the portal exposes them. |
+| 5 | Session 1: Project Kickoff, Foundations and SDLC | Transcript reviewed; the Chrome extension assignment is represented by OpsLens below. |
+| 6 | Models and Agents | Current module; start with Tokens and Embeddings. |
+| 7 onward | Remaining sessions | 8 sessions or chapter areas remain; titles should be added as the portal exposes them. |
 
 The exact syllabus for later sessions has not been published in the course overview available here. Add titles and objectives only when they are visible in the portal rather than inferring them.
+
+## Session 1: Project Kickoff, Foundations and SDLC
+
+The kickoff session set the course expectation: use agents to build useful software, while people remain accountable for defining the outcome, constraints and evidence that show the work is correct.
+
+### Session takeaways
+
+- **Start with a clear outcome.** Describe what the application must do and how completion will be verified before spending time polishing the interface or expanding scope.
+- **Make specifications testable.** Record the expected behavior and the project's owner rules—constraints such as privacy, performance, cost or technology choices—so implementation and review have a shared standard.
+- **Treat development as an end-to-end lifecycle.** Plan and specify, build, test, review, release and maintain. Agent-generated code still needs independent checks and a human acceptance decision.
+- **Keep decisions and progress traceable.** Use written decisions, versioned requirements and Git commits to preserve working milestones and make changes recoverable.
+- **Deliver a focused MVP first.** Complete one useful end-to-end version, then evolve its specification and capabilities instead of trying to solve every future scale concern at once.
+- **Demonstrate and share the result.** The assignment was to create a useful Chrome extension, verify it in the browser, record a short walkthrough and submit the video link. Use the assignment portal's deadline.
+
+### Session 1 assignment: OpsLens
+
+[OpsLens](./opslens/README.md) is the repository's implementation of the Chrome-extension assignment. It helps an engineer investigate selected technical error text from a webpage:
+
+- The Chrome extension lets the user select text, review and redact it, and explicitly submit it for analysis.
+- A FastAPI backend returns a schema-validated investigation with evidence, unconfirmed hypotheses, missing information and suggested diagnostic steps.
+- The project includes synthetic examples, backend tests, setup instructions and a [demo script](./opslens/demo/demo-script.md).
+- It does not inspect pages on its own, verify root causes, or execute remediation. The engineer remains responsible for reviewing AI output and deciding what to do.
+
+The MVP implementation and supporting documentation are in place. The demo recording and assignment submission link are still pending. See the [requirements](./opslens/docs/requirements.md), [architecture](./opslens/docs/architecture.md) and [threat model](./opslens/docs/threat-model.md) for scope and design details.
 
 ## Key curriculum content
 
