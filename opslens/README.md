@@ -62,4 +62,18 @@ Run tests: `cd backend; pytest`
 
 Single provider, localhost only, no history, no auth or rate limiting, regex-based redaction, and AI output may be wrong. Future: history, evaluation suite, RAG with citations, hosted deployment with auth.
 
+## Potential capstone direction (planned)
+
+OpsLens can serve as the starting point for the EAG V4 capstone: a customer-operations assistant for invoice and status enquiries. The strongest reuse is the user-facing review flow and backend foundation, while keeping the capstone's customer-operations workflow separate from incident investigation.
+
+Reusable foundations include the Chrome side panel, explicit user submission, visible redaction, the typed FastAPI/provider boundary, structured model output, and human review. The capstone would add domain-specific capabilities:
+
+- Answer invoice and ticket-status questions using synthetic documents and simulated CRM, invoice and ticketing APIs.
+- Reconcile records with explicit matching rules, and ground answers in the records or documents used.
+- Handle simulated events such as invoice or ticket updates as controlled workflow triggers.
+- Present proposed actions and their supporting evidence for review; require human approval before any action is applied.
+- Keep review decisions and workflow outcomes traceable, and evaluate behavior with synthetic scenarios.
+
+This is a future direction, not part of the current OpsLens MVP. Today OpsLens analyzes selected text; it does not connect to business systems, reconcile records, process events, or implement an approval workflow. Those capabilities need their own requirements, tests and interfaces. The capstone can either add a distinct customer-operations workflow alongside incident investigation or reuse selected OpsLens components in a separate application if that keeps the boundaries clearer.
+
 Use synthetic data only for demos.
