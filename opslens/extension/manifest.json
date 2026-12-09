@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "OpsLens — AI Incident Investigation",
+  "version": "0.1.0",
+  "description": "Select technical error text, review and sanitize it, and get a structured AI-assisted investigation.",
+  "minimum_chrome_version": "114",
+  "permissions": ["contextMenus", "sidePanel", "storage"],
+  "host_permissions": ["http://localhost:8000/*"],
+  "background": { "service_worker": "service_worker.js" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": {
+    "default_title": "Open OpsLens",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" }
+  }
+}

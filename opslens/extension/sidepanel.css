@@ -1,0 +1,36 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 13px/1.45 system-ui, sans-serif; color: #1f2430; background: #f6f7fb; }
+header { padding: 12px 14px; background: #1b2a49; color: #fff; }
+h1 { margin: 0; font-size: 17px; }
+.sub { margin: 2px 0 0; opacity: 0.75; font-size: 12px; }
+main { padding: 12px 14px 24px; }
+label { display: block; margin: 10px 0 4px; font-weight: 600; }
+label.inline { font-weight: 400; }
+textarea, input[type="text"], input:not([type]) {
+  width: 100%; padding: 7px 8px; border: 1px solid #c5cad6; border-radius: 6px;
+  font: 12px ui-monospace, Consolas, monospace; background: #fff;
+}
+textarea[readonly] { background: #eef0f6; }
+.counter { text-align: right; font-size: 11px; color: #6a7285; }
+.counter.over { color: #b3261e; font-weight: 700; }
+.note { font-size: 11.5px; color: #5a6278; }
+.empty { background: #e8eefc; padding: 8px 10px; border-radius: 6px; }
+button {
+  margin: 8px 6px 0 0; padding: 8px 14px; border: 0; border-radius: 6px;
+  background: #2f5be7; color: #fff; font-weight: 600; cursor: pointer;
+}
+button.secondary { background: #e2e6f0; color: #1f2430; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+.msg.error { background: #fdecea; color: #8c1d18; padding: 8px 10px; border-radius: 6px; margin-top: 8px; }
+.spinner {
+  width: 28px; height: 28px; margin: 30px auto 8px; border: 3px solid #c5cad6;
+  border-top-color: #2f5be7; border-radius: 50%; animation: spin 0.9s linear infinite;
+}
+#loading-view { text-align: center; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.card { background: #fff; border: 1px solid #dde1ec; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; }
+.card h3 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: #3a4668; }
+.card ul { margin: 4px 0; padding-left: 18px; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #dfe6fb; font-size: 11px; font-weight: 700; }
+.badge.high { background: #fbd9d6; } .badge.medium { background: #fdeccb; } .badge.low { background: #e2e6f0; }
+.hyp { margin-bottom: 8px; }

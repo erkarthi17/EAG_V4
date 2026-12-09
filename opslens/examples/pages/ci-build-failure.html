@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>build #1482 failed - acme/checkout-service</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; background: #f6f7fb; margin: 0; }
+    header { background: #b3261e; color: #fff; padding: 14px 24px; }
+    main { max-width: 900px; margin: 20px auto; padding: 0 16px; }
+    pre { background: #11151c; color: #d7dde8; padding: 16px; border-radius: 8px; overflow-x: auto; line-height: 1.45; }
+    .ok { color: #6fcf97; } .err { color: #ff7b72; }
+  </style>
+</head>
+<body>
+  <header><b>FAILED</b> &middot; acme/checkout-service &middot; build #1482 &middot; branch main</header>
+  <main>
+    <h2>Step 4/6: Install dependencies</h2>
+    <pre>
+<span class="ok">[10:02:11] Resolving dependencies...</span>
+[10:02:14] Fetching https://registry.internal.example.test/npm/left-pad-ng/-/left-pad-ng-2.4.1.tgz
+<span class="err">[10:02:19] npm ERR! code UNABLE_TO_VERIFY_LEAF_SIGNATURE
+[10:02:19] npm ERR! errno UNABLE_TO_VERIFY_LEAF_SIGNATURE
+[10:02:19] npm ERR! request to https://registry.internal.example.test/npm/left-pad-ng/-/left-pad-ng-2.4.1.tgz failed, reason: unable to verify the first certificate
+[10:02:19] npm ERR! A complete log of this run can be found in: /home/runner/.npm/_logs/2026-03-04T10_02_19_811Z-debug.log</span>
+[10:02:19] NPM_TOKEN=npm_SyntheticTokenValue1234567890
+<span class="err">[10:02:20] Error: Process completed with exit code 1.</span>
+    </pre>
+  </main>
+</body>
+</html>

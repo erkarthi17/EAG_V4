@@ -1,0 +1,4 @@
+ERROR 2026-03-04T10:21:07Z order-sync  POST https://api.example.test/v2/orders -> 503 Service Unavailable
+Retry 3/3 failed: upstream connect error or disconnect/reset before headers. reset reason: connection failure
+Authorization: Bearer abc123SyntheticTokenValue
+x-request-id: 7f1c-synthetic

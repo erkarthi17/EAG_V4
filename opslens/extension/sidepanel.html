@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>OpsLens</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <header>
+      <h1>OpsLens</h1>
+      <p class="sub">AI-assisted incident investigation</p>
+    </header>
+
+    <main>
+      <section id="input-view">
+        <p class="empty" id="empty-hint">
+          Select error text on a page, right-click and choose <b>Investigate with OpsLens</b>, or paste text below.
+        </p>
+
+        <label for="error-text">Selected text (editable)</label>
+        <textarea id="error-text" rows="8" spellcheck="false"></textarea>
+        <div class="counter"><span id="count">0</span> / 8000</div>
+
+        <label for="context">Context (optional, non-sensitive)</label>
+        <textarea id="context" rows="2" maxlength="1000" placeholder="What were you doing? Component, behaviour..."></textarea>
+
+        <label for="environment">Environment (optional)</label>
+        <input id="environment" maxlength="100" placeholder="e.g. test, staging" />
+
+        <label class="inline"><input type="checkbox" id="diagnostics" checked /> Include diagnostic steps</label>
+
+        <label for="sanitized">Sanitized text that will be sent</label>
+        <textarea id="sanitized" rows="6" readonly></textarea>
+        <p class="note">
+          Redaction is best-effort and can miss secrets. Review the text above before sending. Nothing is sent until you click the button.
+        </p>
+
+        <div id="validation" class="msg error" hidden></div>
+        <button id="submit">Send sanitized text for investigation</button>
+      </section>
+
+      <section id="loading-view" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Investigating…</p>
+      </section>
+
+      <section id="error-view" hidden>
+        <div class="msg error" id="error-msg" role="alert"></div>
+        <button id="retry">Retry</button>
+        <button id="back" class="secondary">Edit input</button>
+      </section>
+
+      <section id="result-view" hidden>
+        <div id="report"></div>
+        <button id="copy">Copy report</button>
+        <button id="download" class="secondary">Download .md</button>
+        <button id="new" class="secondary">New investigation</button>
+        <p class="note">
+          AI-generated and unverified. Hypotheses are not confirmed causes; confidence labels are qualitative, not probabilities. You decide what to do.
+        </p>
+      </section>
+    </main>
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Ticket SUP-4821 - Orders page crashes on checkout</title>
+  <style>
+    body { font: 15px/1.5 system-ui, sans-serif; background: #f6f7fb; color: #1f2430; margin: 0; }
+    main { max-width: 860px; margin: 24px auto; padding: 0 16px; }
+    .card { background: #fff; border: 1px solid #dde1ec; border-radius: 8px; padding: 16px 20px; margin-bottom: 16px; }
+    pre { background: #11151c; color: #d7dde8; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+    .meta { color: #6a7285; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>SUP-4821: Orders page crashes on checkout</h1>
+    <p class="meta">Reported by a support agent &middot; Priority: High &middot; Env: test</p>
+
+    <div class="card">
+      <h3>Description</h3>
+      <p>Customers get a blank page after clicking "Place order" when the basket contains a discounted item. It started after yesterday's release. Stack trace from the server log:</p>
+      <pre>
+java.lang.NullPointerException: Cannot invoke "com.acme.pricing.Discount.getPercent()" because the return value of "com.acme.basket.BasketItem.getDiscount()" is null
+    at com.acme.pricing.PriceCalculator.applyDiscount(PriceCalculator.java:88)
+    at com.acme.pricing.PriceCalculator.total(PriceCalculator.java:54)
+    at com.acme.checkout.CheckoutService.placeOrder(CheckoutService.java:131)
+    at com.acme.web.CheckoutController.submit(CheckoutController.java:47)
+    at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+      </pre>
+    </div>
+
+    <div class="card">
+      <h3>Configuration attached by the reporter</h3>
+      <pre>
+spring.datasource.url=jdbc:postgresql://db.example.test:5432/shop
+spring.datasource.username=shop_app
+spring.datasource.password=SyntheticDbPassword!42
+feature.flags.legacyDiscounts=true
+      </pre>
+    </div>
+  </main>
+</body>
+</html>
