@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 MAX_ERROR_TEXT = 8000
 MAX_CONTEXT = 1000
@@ -25,12 +25,16 @@ class InvestigationRequest(BaseModel):
 
 
 class Hypothesis(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     description: str
     confidence: Confidence
     reasoning: str
 
 
 class InvestigationResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     category: Category
     summary: str
     evidence: list[str]

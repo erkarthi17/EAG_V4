@@ -27,6 +27,10 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   border-top-color: #2f5be7; border-radius: 50%; animation: spin 0.9s linear infinite;
 }
 #loading-view { text-align: center; }
+#stream-output {
+  max-height: 280px; overflow: auto; padding: 8px; text-align: left; white-space: pre-wrap;
+  overflow-wrap: anywhere; background: #fff; border: 1px solid #dde1ec; border-radius: 6px;
+}
 @keyframes spin { to { transform: rotate(360deg); } }
 .card { background: #fff; border: 1px solid #dde1ec; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; }
 .card h3 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: #3a4668; }

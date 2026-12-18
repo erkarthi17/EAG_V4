@@ -1,4 +1,5 @@
-from typing import Protocol
+from dataclasses import dataclass
+from typing import AsyncIterator, Protocol
 
 
 class ProviderError(Exception):
@@ -9,7 +10,14 @@ class ProviderError(Exception):
         self.timeout = timeout
 
 
+@dataclass(frozen=True)
+class ProviderChunk:
+    text: str = ""
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+
+
 class LLMProvider(Protocol):
-    async def complete_json(self, system: str, user: str) -> str:
-        """Return the raw model text, expected to be a JSON object."""
+    def stream_json(self, system: str, user: str) -> AsyncIterator[ProviderChunk]:
+        """Stream a JSON response and report provider token usage when available."""
         ...

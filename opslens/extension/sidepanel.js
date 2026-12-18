@@ -38,8 +38,16 @@ function buildPayload() {
 
 async function run(payload) {
   show("loading-view");
+  $("stream-output").textContent = "";
+  $("stream-status").textContent = "Investigating…";
   try {
-    lastReport = await investigate(payload);
+    lastReport = await investigate(payload, (event) => {
+      if (event.type === "token") $("stream-output").textContent += event.text;
+      if (event.type === "retry") {
+        $("stream-status").textContent = `Schema validation failed: ${event.message} Retrying once…`;
+        $("stream-output").textContent = "";
+      }
+    });
     renderReport(lastReport);
     show("result-view");
   } catch (e) {

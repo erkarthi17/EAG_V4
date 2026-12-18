@@ -1,0 +1,20 @@
+[
+  {
+    "id": "database-capacity",
+    "error_text": "PostgreSQL rejected a new connection because all available connection slots are in use.",
+    "context": "Synthetic staging incident. No recovery action has been attempted.",
+    "environment": "staging"
+  },
+  {
+    "id": "upstream-unavailable",
+    "error_text": "The order-sync service received HTTP 503 from its upstream and exhausted three retries.",
+    "context": "Synthetic CI incident. Request id: demo-503.",
+    "environment": "test"
+  },
+  {
+    "id": "invalid-input",
+    "error_text": "ValueError: expected an integer account_id but received an empty string.",
+    "context": "Synthetic application log. No customer data.",
+    "environment": "development"
+  }
+]

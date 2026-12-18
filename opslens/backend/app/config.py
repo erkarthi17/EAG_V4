@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_model: str = "gpt-4o-mini"
     llm_base_url: str = "https://api.openai.com/v1"
-    llm_timeout_seconds: float = 30.0
+    llm_timeout_seconds: float = 90.0
     max_body_bytes: int = 64 * 1024
 
     @classmethod

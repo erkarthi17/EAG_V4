@@ -35,6 +35,34 @@ For real analysis, edit `backend/.env`: `LLM_PROVIDER=openai` (any OpenAI-compat
 
 Run tests: `cd backend; pytest`
 
+The extension streams generated text from `/api/v1/investigations/stream`. Gemini/OpenAI-compatible and Anthropic requests include the `InvestigationResult` JSON schema, and the backend validates each completed reply. A failed validation is sent back to the model with the validation details for one retry; a second failure is returned as an error, never as a report.
+
+The provider's default stream read timeout is 90 seconds, with connection establishment capped at 10 seconds. Override `LLM_TIMEOUT_SECONDS` in `backend/.env` if needed. This is an inactivity timeout between response chunks, not a total request deadline; it cannot resolve provider-side `429` or `503` errors.
+
+To compare two Gemini models against the synthetic task set, the runner uses the existing Gemini `LLM_API_KEY` (or `GEMINI_API_KEY`). Its default pair is `gemini-3.1-flash-lite` and `gemini-flash-lite-latest`; the latter resolved to `gemini-3.5-flash-lite` during verification. Both passed all three tasks in one run, but provider availability and first-pass schema validity varied on subsequent runs. Set `GEMINI_MODEL` and `GEMINI_COMPARE_MODEL` to override either, then run from `backend`:
+
+```powershell
+python scripts/baseline.py
+```
+
+The table reports final success, first-pass schema-valid rate, average latency, token usage, and estimated standard-tier cost. Rates use Google's published Standard prices for Gemini 3.1 Flash-Lite and Gemini 3.5 Flash-Lite (the current target of the `gemini-flash-lite-latest` alias); use the model-specific `GEMINI_<MODEL>_INPUT_USD_PER_MILLION` and `GEMINI_<MODEL>_OUTPUT_USD_PER_MILLION` settings to override. Because `gemini-flash-lite-latest` is a moving alias, its target and price may change. The estimate is not an invoice amount and does not infer free-tier credits or other billing adjustments. Baseline prompts use synthetic data.
+
+### Captured backend evidence
+
+The streaming capture used a synthetic upstream-503 incident. It shows incremental `token` events followed by a successful validation event and final report:
+
+- Attempt 1: schema-valid (`valid: true`), 11,154 input tokens and 8,491 output tokens.
+- Final event: `result`, with one attempt.
+
+The captured three-task Gemini baseline:
+
+| Model | Success | Valid JSON (first pass) | Avg latency/task | Tokens (input / output) | Est. cost (Standard) |
+|---|---:|---:|---:|---:|---:|
+| `gemini-3.1-flash-lite` | 3/3 (100%) | 3/3 (100%) | 14.20s | 21,422 / 15,202 | $0.028158 |
+| `gemini-flash-lite-latest` | 3/3 (100%) | 3/3 (100%) | 3.85s | 18,158 / 11,774 | $0.034882 |
+
+These are captured run measurements; latency and provider availability can vary between runs. Cost is a Standard-tier estimate, not an invoice amount.
+
 ### 2. Extension (Chrome 114+)
 
 1. Open `chrome://extensions`, enable **Developer mode**.

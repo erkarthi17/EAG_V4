@@ -1,0 +1,187 @@
+{
+    "type": "token",
+    "attempt": 1,
+    "text": "{\"category\":\"network\",\"summary\":\""
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": "The order-sync service encountered a 503 Service Unavailable error when attempting to POST to an external or upstream API endpoint, failing"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": " after three retries due to an upstream connection failure.\",\"evidence\":[\"Timestamp: 2026-03-04"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": "T10:21:07Z\",\"Service: order-sync\",\"HTTP call: POST https://api.example.test/"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": "v2/orders resulted in 503 Service Unavailable\",\"Retry status: Retry 3/3 failed\",\"Error detail"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": ": upstream connect error or disconnect/reset before headers. reset reason: connection failure\",\"Request ID: 7f1"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": "c-synthetic\"],\"hypotheses\":[{\"description\":\"The upstream service backing api.example.test is down, crashing, or unable"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": " to accept TCP connections.\",\"confidence\":\"medium\",\"reasoning\":\"The error explicitly mentions 'upstream connect error or disconnect/"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": "reset before headers. reset reason: connection failure', which commonly indicates that an intermediate proxy (like Envoy or an ingress controller"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": ") could not establish a connection to the target backend.\"},{\"description\":\"Network connectivity or routing issues exist between the proxy/"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": "caller and the upstream host.\",\"confidence\":\"medium\",\"reasoning\":\"Commonly, firewall rules, DNS resolution errors, or routing"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": " table changes can prevent the TCP handshake from completing, triggering a connection failure reset.\"},{\"description\":\"The upstream host is experiencing resource exhaustion"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": " or rate limiting at the network layer.\",\"confidence\":\"low\",\"reasoning\":\"If connection limits or backlog queues are exceeded on"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": " the target host, it may immediately reset incoming connections before headers are sent.\"}],\"missing_information\":[\"Upstream service status and"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": " health check metrics during the incident window.\",\"Proxy or ingress controller access and error logs matching x-request-id '7"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": "f1c-synthetic'.\",\"Network configuration or recent deployment changes in the test environment.\"],\"diagnostic_steps\":[\"Verify"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": " network reachability and port connectivity from the order-sync host to api.example.test using non-destructive network checks such as ping,"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": " traceroute, or curl.\",\"Check health checks, logs, and process status on the upstream service backing https://api.example.test"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": "/v2/orders.\",\"Review ingress controller or proxy logs corresponding to request ID 7f1c-synthetic"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": " to inspect detailed reset flags.\",\"Check for recent deployments or infrastructure changes in the test environment around 2026-03"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": "-04T10:21:07Z.\"],\"remediation_options\":[\"Restart or scale up"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": " the upstream backend service if it is found to be unresponsive or failing health checks.\",\"Adjust proxy timeout or connection pool configurations if connection"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": " churn is causing exhaustion.\",\"Revert any recent network policy, DNS, or routing changes that may have disrupted traffic to api"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": ".example.test.\"],\"limitations\":[\"OpsLens does not have access to live systems, network paths, or upstream"
+}
+{
+    "type": "token",
+    "attempt": 1,
+    "text": " logs.\",\"The analysis is based solely on the provided single log snippet.\"]}"
+}
+{
+    "type": "attempt",
+    "attempt": 1,
+    "valid": true,
+    "input_tokens": 11154,
+    "output_tokens": 8491
+}
+{
+    "type": "result",
+    "report": {
+        "category": "network",
+        "summary": "The order-sync service encountered a 503 Service Unavailable error when attempting to POST to an external or upstream API endpoint, failing after three retries due to an upstream connection failure.",
+        "evidence": [
+            "Timestamp: 2026-03-04T10:21:07Z",
+            "Service: order-sync",
+            "HTTP call: POST https://api.example.test/v2/orders resulted in 503 Service Unavailable",
+            "Retry status: Retry 3/3 failed",
+            "Error detail: upstream connect error or disconnect/reset before headers. reset reason: connection failure",
+            "Request ID: 7f1c-synthetic"
+        ],
+        "hypotheses": [
+            {
+                "description": "The upstream service backing api.example.test is down, crashing, or unable to accept TCP connections.",
+                "confidence": "medium",
+                "reasoning": "The error explicitly mentions 'upstream connect error or disconnect/reset before headers. reset reason: connection failure', which commonly indicates that an intermediate proxy (like Envoy or an ingress controller) could not establish a connection to the target backend."
+            },
+            {
+                "description": "Network connectivity or routing issues exist between the proxy/caller and the upstream host.",
+                "confidence": "medium",
+                "reasoning": "Commonly, firewall rules, DNS resolution errors, or routing table changes can prevent the TCP handshake from completing, triggering a connection failure reset."
+            },
+            {
+                "description": "The upstream host is experiencing resource exhaustion or rate limiting at the network layer.",
+                "confidence": "low",
+                "reasoning": "If connection limits or backlog queues are exceeded on the target host, it may immediately reset incoming connections before headers are sent."
+            }
+        ],
+        "missing_information": [
+            "Upstream service status and health check metrics during the incident window.",
+            "Proxy or ingress controller access and error logs matching x-request-id '7f1c-synthetic'.",
+            "Network configuration or recent deployment changes in the test environment."
+        ],
+        "diagnostic_steps": [
+            "Verify network reachability and port connectivity from the order-sync host to api.example.test using non-destructive network checks such as ping, traceroute, or curl.",
+            "Check health checks, logs, and process status on the upstream service backing https://api.example.test/v2/orders.",
+            "Review ingress controller or proxy logs corresponding to request ID 7f1c-synthetic to inspect detailed reset flags.",
+            "Check for recent deployments or infrastructure changes in the test environment around 2026-03-04T10:21:07Z."
+        ],
+        "remediation_options": [
+            "Restart or scale up the upstream backend service if it is found to be unresponsive or failing health checks.",
+            "Adjust proxy timeout or connection pool configurations if connection churn is causing exhaustion.",
+            "Revert any recent network policy, DNS, or routing changes that may have disrupted traffic to api.example.test."
+        ],
+        "limitations": [
+            "OpsLens does not have access to live systems, network paths, or upstream logs.",
+            "The analysis is based solely on the provided single log snippet."
+        ]
+    },
+    "attempts": 1,
+    "input_tokens": 11154,
+    "output_tokens": 8491
+}

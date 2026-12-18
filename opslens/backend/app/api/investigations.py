@@ -1,11 +1,13 @@
+import json
+
 from fastapi import APIRouter, Depends
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 
 from app.config import Settings, get_settings
 from app.llm.base import LLMProvider, ProviderError
 from app.llm.provider import build_provider
 from app.schemas.investigation import ErrorResponse, InvestigationRequest, InvestigationResult
-from app.services.investigation_service import InvalidModelResponse, investigate
+from app.services.investigation_service import InvalidModelResponse, investigate, investigate_events
 
 router = APIRouter(prefix="/api/v1")
 
@@ -33,3 +35,28 @@ async def create_investigation(req: InvestigationRequest, provider: LLMProvider 
         return _error(502, "provider_error", "The AI provider is unavailable. Please retry.")
     except InvalidModelResponse:
         return _error(502, "invalid_model_response", "The AI returned an unusable report. Please retry.")
+
+
+@router.post("/investigations/stream")
+async def create_investigation_stream(
+    req: InvestigationRequest, provider: LLMProvider = Depends(get_llm_provider)
+):
+    async def events():
+        try:
+            async for event in investigate_events(req, provider):
+                yield json.dumps(event, ensure_ascii=True) + "\n"
+        except ProviderError as error:
+            if error.timeout:
+                body = {"type": "error", "error": "provider_timeout", "message": "The AI provider timed out. Please retry."}
+            else:
+                body = {"type": "error", "error": "provider_error", "message": "The AI provider is unavailable. Please retry."}
+            yield json.dumps(body) + "\n"
+        except InvalidModelResponse:
+            body = {
+                "type": "error",
+                "error": "invalid_model_response",
+                "message": "The AI returned an unusable report after one retry. Please retry.",
+            }
+            yield json.dumps(body) + "\n"
+
+    return StreamingResponse(events(), media_type="application/x-ndjson")
