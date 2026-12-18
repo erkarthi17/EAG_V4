@@ -16,7 +16,7 @@ The current course status is:
 | Instructor email | rohan@theschoolofai.in |
 | Completed sessions | 11 of 19 |
 | Current mastery shown by the portal | 58% |
-| Next session | [Models and Agents: Tokens and Embeddings](https://axiom.theschoolofai.in/courses/cmvq80zix089b09pnbg3vcm79/sessions/eagv4ma103/lesson) |
+| Current module / next chapter | [Models and Agents: Tokens and Embeddings](https://axiom.theschoolofai.in/courses/cmvq80zix089b09pnbg3vcm79/sessions/eagv4ma103/lesson); Session 2 transcript reviewed, next chapter not confirmed. |
 | Cohort or course dates | Not listed in the available course pages |
 
 ## How to use this repository
@@ -42,7 +42,7 @@ The portal currently lists the following progression:
 | 3 | Pre Read: Git and Python Essentials | Completed; establishes Git and Python prerequisites. |
 | 4 | SKY FALL: Developer Readiness | Completed; applies prerequisite skills in an incident-repair simulation. |
 | 5 | Session 1: Project Kickoff, Foundations and SDLC | Transcript reviewed; the Chrome extension assignment is represented by OpsLens below. |
-| 6 | Models and Agents | Current module; start with Tokens and Embeddings. |
+| 6 | Models and Agents | Session 2 transcript dated 2026-12-12 reviewed; module remains in progress. |
 | 7 onward | Remaining sessions | 8 sessions or chapter areas remain; titles should be added as the portal exposes them. |
 
 The exact syllabus for later sessions has not been published in the course overview available here. Add titles and objectives only when they are visible in the portal rather than inferring them.
@@ -71,24 +71,39 @@ The kickoff session set the course expectation: use agents to build useful softw
 
 The MVP implementation and supporting documentation are in place. The demo recording and assignment submission link are still pending. See the [requirements](./opslens/docs/requirements.md), [architecture](./opslens/docs/architecture.md) and [threat model](./opslens/docs/threat-model.md) for scope and design details.
 
+## Session 2: Models and Agents
+
+**Transcript date:** 2026-12-12. The transcript is auto-generated, so these notes normalize terminology and focus on the session's durable concepts rather than treating every transcription as exact.
+
+### Key concepts
+
+- **Tokenization:** Models consume token IDs, not whole words. Character-level units require many prediction steps; whole-word vocabularies struggle with new words and spelling variants. Subword tokenizers build reusable pieces by merging frequent character sequences. Token counts vary with vocabulary, language, numbers, whitespace and domain-specific terminology.
+- **Tokens, context and cost:** Input tokens, generated output tokens and cached tokens have different costs and roles. Output is generated iteratively; long conversations consume context, while provider-side KV caching can reuse prior computation. Tokenizers can represent languages and technical domains with different efficiency.
+- **Training stages:** Pretraining commonly teaches next-token prediction (causal language modeling). That alone produces continuation, not reliable instruction following. Supervised fine-tuning and preference/alignment methods such as RLHF or DPO are post-training concepts; they were introduced at a high level, not as implementation tasks.
+- **Embeddings and modalities:** The session connected sequence representations to non-text inputs and briefly referenced image patching and image/text alignment approaches such as ViT and CLIP. The transcript does not contain a detailed embeddings lesson, so consult the portal materials for that topic.
+- **What makes an agent:** An LLM that only answers has no tools. Giving it controlled access to functions, search, code or other capabilities makes it part of an agent. The application must interpret the model's structured tool request and decide whether and how to execute it.
+- **The harness matters:** Prompts, schemas, tool permissions, validation, retries, tests, confirmations and escalation form the control flow around the model. Ground important outputs in trusted source material, apply human review to consequential actions and keep distinct workflows governed by appropriate rules.
+
+### Session 2 assignment: structured output and model comparison
+
+The assignment can extend the Session 1 Chrome extension or use a new application:
+
+1. Connect an LLM and keep its API key in a local environment file; never commit or share the key.
+2. Stream the response so output appears as it arrives.
+3. Request JSON conforming to a schema and validate it in application code before use, even when the provider supports constrained output.
+4. On validation failure, return the validation details for a bounded retry; surface a failure rather than passing invalid data onward if retries are exhausted.
+5. Run the same baseline tasks on two models and report success, valid-JSON rate, latency and estimated cost. Record weaker-model failures honestly; do not hide them by changing the evaluation after the run.
+6. Submit the repository URL and a short demonstration video, as specified by the assignment.
+
+OpsLens applies this workflow with streaming, schema validation and a one-time validation-guided retry. Its [captured streaming evidence and two-model baseline](./opslens/README.md#captured-backend-evidence) document the measured run. Confirm the video and repository submission status in the course portal.
+
 ## Key curriculum content
 
 ### Models and Agents
 
 **Objective:** understand how model inputs and outputs are represented and how agents use models to reason and invoke tools.
 
-Starting session:
-
-- [Tokens and Embeddings](https://axiom.theschoolofai.in/courses/cmvq80zix089b09pnbg3vcm79/sessions/eagv4ma103/lesson)
-
-Capture in this section as the remaining chapters become available:
-
-- Core concepts and definitions
-- Data flow through a model or agent
-- Tools and external interfaces
-- Practical examples or exercises
-- Failure modes and how they are detected
-- Artifacts, links, or submissions
+Session 2 notes are recorded above. The portal's [Tokens and Embeddings](https://axiom.theschoolofai.in/courses/cmvq80zix089b09pnbg3vcm79/sessions/eagv4ma103/lesson) page remains the source for chapter materials; add later chapter notes as they become available.
 
 ### Git and Python foundations
 
@@ -117,7 +132,7 @@ Key capabilities:
 
 | Priority | Action | Completion criterion |
 |---|---|---|
-| 1 | Complete Models and Agents, starting with Tokens and Embeddings | Session chapter is complete and concepts can be explained or demonstrated. |
+| 1 | Continue Models and Agents as chapters become available | Review each chapter and be able to explain or demonstrate its concepts. |
 | 2 | Add each later session as a dated section | The portal title and objective are recorded before implementation work begins. |
 | 3 | Build a personal reference for models, agents, tools, APIs, and deployment | Notes include definitions, examples, commands, failure modes, and links. |
 | 4 | Review weak areas after quizzes or submissions | Feedback and follow-up actions are recorded. |
