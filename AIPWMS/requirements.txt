@@ -1,0 +1,1452 @@
+# AIPWMS — AI-Powered Warehouse Management System
+## Assignment 3: Agentic AI MVP — Architecture, Database and Implementation Master Prompt
+
+## 1. Project Vision
+
+Build **AIPWMS (AI-Powered Warehouse Management System)**, an agentic AI-assisted warehouse monitoring and investigation platform inspired by enterprise Warehouse Management Systems such as Blue Yonder Dispatcher WMS.
+
+The long-term objective is to develop a modular, multi-agent system that can monitor warehouse operations, investigate exceptions, identify root causes, assess operational impact, and eventually recommend or execute controlled corrective actions.
+
+For this assignment, build a focused but extensible MVP demonstrating genuine agentic behaviour.
+
+This must not be a simple chatbot or an application that sends one database query to an LLM and displays the response.
+
+The application must demonstrate:
+
+- A supervising agent that coordinates investigations.
+- Multiple specialist agents with distinct responsibilities.
+- Custom tools that agents can invoke.
+- Multiple LLM calls within an agentic execution loop.
+- Tool execution and result evaluation.
+- Persistent conversation and execution history across LLM calls.
+- Oracle database integration.
+- PL/SQL-based WMS business rules.
+- A transparent execution trace showing agent decisions, tool calls and results.
+- A final evidence-based investigation report.
+
+The MVP must be engineered with an enterprise architecture mindset, so that it can be extended into a production-oriented AI platform in future iterations.
+
+---
+
+# 2. Core Technology Stack
+
+Use the following technology stack unless a technical incompatibility requires a documented alternative.
+
+### Backend
+- Python 3.11+
+- FastAPI
+- Pydantic
+- python-oracledb (Thin mode initially)
+- Google Gemini API / official Python SDK
+- Structured logging
+- Pytest
+
+### Frontend
+- React
+- TypeScript
+- Vite
+- Modern, clean operational dashboard UI
+- REST API integration with FastAPI
+
+### Database
+- Local Oracle Database installed or accessible from the developer's laptop.
+- Oracle SQL Developer 26.2.0.186.2220 as the database development client.
+- Dedicated `AIPWMS` database schema/user.
+- SQL DDL scripts for tables, indexes and constraints.
+- PL/SQL packages for WMS business rules.
+- Synthetic WMS test data stored in Oracle tables.
+
+### LLM
+- Gemini as the initial LLM provider.
+- Keep the LLM integration provider-independent so other models can be added later.
+- API keys must be configured using environment variables.
+
+### Development Principles
+- Modular architecture.
+- Separation of responsibilities.
+- Type-safe interfaces.
+- Database-driven investigation.
+- No hardcoded business data in the Python application.
+- No arbitrary SQL execution by an LLM.
+- No autonomous production-like write operations.
+- Clear error handling and auditability.
+
+---
+
+# 3. Overall System Architecture
+
+Implement the following logical architecture.
+
+AIPWMS Console
+    |
+    v
+FastAPI Backend / Agent Orchestration Layer
+    |
+    v
+AIPWMS Supervising Agent
+    |
+    +-------------------------------+
+    |                               |
+    v                               v
+Allocation Agent             Interface Monitoring Agent
+    |                               |
+    v                               v
+Allocation Tools              Interface Monitoring Tools
+    |                               |
+    +---------------+---------------+
+                    |
+                    v
+             Python WMS Service Layer
+                    |
+                    v
+              PL/SQL Packages
+                    |
+                    v
+                Oracle DB
+                    |
+                    v
+          Structured Investigation Results
+                    |
+                    v
+              Agent Orchestrator
+                    |
+                    v
+              Gemini LLM
+                    |
+                    v
+             AIPWMS Console
+
+
+## Important architectural distinction
+
+The **AIPWMS Supervising Agent** in this MVP is the parent agent responsible for orchestrating investigations.
+
+It is not the same as the future **Application Supervising Agent**.
+
+The long-term architecture will contain three major layers:
+
+### Layer 1: Functional Monitoring Agents
+
+- Allocation Agent
+- Picking Agent
+- Packing Process Agent
+- Stock Movements Monitoring Agent
+- Vehicle Loading Agent
+- Shipment Agent
+
+### Layer 2: Application Supervising Agent
+
+Responsible for supervising:
+
+- WMS application health.
+- Functional modules.
+- Database health.
+- JBOSS application server.
+- Apache services.
+- Application-level exceptions.
+
+### Layer 3: Platform Monitoring Agents
+
+- System Overview Agent
+- Interface Monitoring Agent
+- JBOSS / Apache Monitoring Agent
+- Stakeholders Management Agent
+- Database Monitoring Agent
+- Integration Agent
+
+These agents will eventually communicate and collaborate.
+
+For Assignment 3, implement only:
+
+1. AIPWMS Supervising Agent.
+2. Allocation Agent.
+3. Interface Monitoring Agent.
+
+Keep the architecture extensible for the other agents, but do not build all of them now.
+
+Specialist agents must have different responsibilities, tool access and investigation workflows. Do not simply create multiple agents with different system prompts but identical capabilities.
+
+---
+
+# 4. Oracle Database Architecture
+
+## 4.1 Database approach
+
+Oracle must be the source of truth for all WMS operational data used by this MVP.
+
+Do not use JSON files, hardcoded Python dictionaries or in-memory mock repositories as the primary data source.
+
+Synthetic WMS data must be inserted into Oracle tables through SQL seed scripts.
+
+The application must retrieve that data through Python database services and PL/SQL packages.
+
+Before creating database objects:
+
+1. Determine the connected Oracle Database version.
+2. Document the detected version.
+3. Check that the required features are supported.
+4. Use broadly compatible Oracle SQL and PL/SQL syntax where possible.
+5. Do not assume the SQL Developer version is the Oracle Database version.
+
+Use an Oracle 19c-compatible baseline unless the detected database version requires a different implementation.
+
+Provide a SQL script to retrieve database information, for example:
+
+    SELECT banner FROM v$version;
+
+If access to the version view is restricted, provide a suitable alternative and explain the required permissions.
+
+## 4.2 Dedicated AIPWMS schema
+
+Create a dedicated Oracle schema/user called `AIPWMS`.
+
+Do not create project objects in SYS, SYSTEM, HR, SCOTT or other shared demonstration schemas.
+
+Provide a separate DBA setup script to create the user and grant only the privileges required.
+
+If the developer does not have DBA access, document how to use an existing local development account while keeping all project objects clearly isolated and consistently prefixed.
+
+Do not assume database administrator credentials.
+
+Never store database passwords in source code.
+
+## 4.3 Initial database tables
+
+Create SQL DDL scripts for the following logical tables.
+
+### ORDER_HEADER
+
+Represents warehouse orders.
+
+Suggested columns:
+
+- ORDER_ID
+- ORDER_TYPE
+- ORDER_STATUS
+- ORDER_DATE
+- CUSTOMER_ID
+- PRIORITY
+- SOURCE_SYSTEM
+- CREATED_DATE
+- LAST_UPDATED_DATE
+
+### ORDER_LINE
+
+Represents order lines and SKUs.
+
+Suggested columns:
+
+- ORDER_LINE_ID
+- ORDER_ID
+- SKU
+- ORDER_QTY
+- ALLOCATED_QTY
+- PICKED_QTY
+- LINE_STATUS
+- CREATED_DATE
+
+### INVENTORY
+
+Represents warehouse stock.
+
+Suggested columns:
+
+- INVENTORY_ID
+- SKU
+- LOCATION_ID
+- ON_HAND_QTY
+- RESERVED_QTY
+- AVAILABLE_QTY
+- STOCK_STATUS
+- LAST_UPDATED_DATE
+
+### INVENTORY_RESERVATION
+
+Represents stock reservations against orders.
+
+Suggested columns:
+
+- RESERVATION_ID
+- ORDER_ID
+- ORDER_LINE_ID
+- SKU
+- LOCATION_ID
+- RESERVED_QTY
+- RESERVATION_STATUS
+- CREATED_DATE
+
+### GENERATION_SHORTAGE
+
+Represents allocation and generation shortages.
+
+Suggested columns:
+
+- SHORTAGE_ID
+- ORDER_ID
+- ORDER_LINE_ID
+- SKU
+- REQUIRED_QTY
+- AVAILABLE_QTY
+- SHORTAGE_QTY
+- SHORTAGE_REASON
+- SHORTAGE_STATUS
+- CREATED_DATE
+
+### ALLOCATION_HISTORY
+
+Represents historical allocation attempts.
+
+Suggested columns:
+
+- ALLOCATION_ID
+- ORDER_ID
+- ORDER_LINE_ID
+- SKU
+- ALLOCATED_QTY
+- ALLOCATION_STATUS
+- FAILURE_CODE
+- FAILURE_MESSAGE
+- ATTEMPT_NUMBER
+- CREATED_DATE
+
+### INTERFACE_ORDER_HEADER
+
+Represents inbound order interface headers.
+
+Suggested columns:
+
+- INTERFACE_HEADER_ID
+- EXTERNAL_ORDER_ID
+- SOURCE_SYSTEM
+- MESSAGE_STATUS
+- ERROR_CODE
+- ERROR_MESSAGE
+- RECEIVED_DATE
+- PROCESSED_DATE
+- LAST_UPDATED_DATE
+
+### INTERFACE_ORDER_LINE
+
+Represents inbound order interface lines.
+
+Suggested columns:
+
+- INTERFACE_LINE_ID
+- INTERFACE_HEADER_ID
+- SKU
+- ORDER_QTY
+- MESSAGE_STATUS
+- ERROR_CODE
+- ERROR_MESSAGE
+- CREATED_DATE
+
+### INTERFACE_PROCESS_LOG
+
+Represents interface processing activity.
+
+Suggested columns:
+
+- PROCESS_LOG_ID
+- INTERFACE_HEADER_ID
+- PROCESS_NAME
+- PROCESS_STATUS
+- START_TIME
+- END_TIME
+- ERROR_MESSAGE
+
+### WMS_ERROR_LOG
+
+Represents operational exceptions.
+
+Suggested columns:
+
+- ERROR_ID
+- MODULE_NAME
+- REFERENCE_ID
+- ERROR_CODE
+- ERROR_MESSAGE
+- ERROR_TIMESTAMP
+- SEVERITY
+- ERROR_STATUS
+
+### AIPWMS_INVESTIGATION_AUDIT
+
+Stores investigation-level audit information.
+
+Suggested columns:
+
+- INVESTIGATION_ID
+- SESSION_ID
+- INVESTIGATION_TYPE
+- START_TIME
+- END_TIME
+- INVESTIGATION_STATUS
+- FINAL_RESULT
+- CREATED_DATE
+
+### AIPWMS_EXECUTION_AUDIT
+
+Stores agent and tool execution information.
+
+Suggested columns:
+
+- EXECUTION_ID
+- INVESTIGATION_ID
+- AGENT_NAME
+- TOOL_NAME
+- EXECUTION_STATUS
+- INPUT_SUMMARY
+- OUTPUT_SUMMARY
+- ERROR_MESSAGE
+- EXECUTION_START
+- EXECUTION_END
+
+Use appropriate primary keys, foreign keys, indexes, check constraints and data types.
+
+Use sequences or identity columns according to database compatibility.
+
+Do not blindly copy the Dispatcher WMS physical schema. These are simplified AIPWMS-owned tables inspired by WMS concepts.
+
+## 4.4 Synthetic data
+
+Create realistic warehouse test data.
+
+Include at least:
+
+- Successfully allocated orders.
+- Partially allocated orders.
+- Orders with generation shortages.
+- Orders with insufficient inventory.
+- Orders with invalid or inactive SKUs.
+- Orders with historical allocation failures.
+- Successfully processed interface messages.
+- Interface messages with validation errors.
+- Interface messages with temporary processing failures.
+- Duplicate interface messages.
+- Orders with delayed interface processing.
+- Orders with no recent successful processing activity.
+
+Create repeatable SQL seed scripts.
+
+Include a reset script so the developer can restore the test environment.
+
+The data must be sufficient to demonstrate at least three investigation scenarios:
+
+1. Allocation shortage investigation.
+2. Interface validation failure investigation.
+3. Delayed order processing investigation.
+
+Use clearly identifiable synthetic order IDs and test scenarios.
+
+---
+
+# 5. PL/SQL Business Rules Architecture
+
+## 5.1 Core principle
+
+WMS business rules must reside in PL/SQL packages.
+
+Python tools must expose those rules to the agents.
+
+The LLM must not independently invent or implement the actual WMS validation rules.
+
+Do not duplicate the same business rules in Python and PL/SQL.
+
+Use this separation:
+
+- Oracle tables: operational data.
+- PL/SQL packages: WMS business rules and database-side analysis.
+- Python services: database connectivity and package invocation.
+- Agent tools: controlled capabilities available to agents.
+- Agents: investigation orchestration and interpretation.
+- Gemini: explanation, summarisation and contextual reasoning.
+
+## 5.2 Package 1: PKG_AIPWMS_ALLOCATION
+
+Responsible for allocation-related analysis.
+
+Implement procedures/functions such as:
+
+- GET_ORDER_ALLOCATION_DETAILS
+- GET_GENERATION_SHORTAGES
+- ANALYSE_ALLOCATION_FAILURE
+- CHECK_STOCK_AVAILABILITY
+- CHECK_REALLOCATION_ELIGIBILITY
+- GET_ALLOCATION_HISTORY
+
+The package must:
+
+1. Retrieve order header and line information.
+2. Identify affected SKUs.
+3. Compare required quantity against available inventory.
+4. Analyse generation shortage records.
+5. Retrieve allocation history.
+6. Identify possible failure reasons using defined business rules.
+7. Determine whether another allocation attempt is eligible.
+8. Return structured results.
+
+The initial allocation rules should be simple, explicit and configurable.
+
+Examples:
+
+- Insufficient stock: identify the shortage and quantity difference.
+- Invalid SKU: identify the invalid item.
+- Inactive stock: identify unavailable inventory.
+- Existing reservation: avoid incorrectly counting reserved stock as available.
+- Previously completed allocation: avoid recommending unnecessary retries.
+
+Do not claim that these simplified rules reproduce Blue Yonder Dispatcher behaviour exactly.
+
+Document all assumptions.
+
+## 5.3 Package 2: PKG_AIPWMS_INTERFACE
+
+Responsible for interface and inbound order monitoring.
+
+Implement procedures/functions such as:
+
+- GET_INTERFACE_FAILURES
+- GET_INTERFACE_ORDER_DETAILS
+- GET_INTERFACE_PROCESS_HISTORY
+- ANALYSE_INTERFACE_STATUS
+- GET_LAST_SUCCESSFUL_INTERFACE_TIME
+- CHECK_REPROCESS_ELIGIBILITY
+
+The package must:
+
+1. Identify failed interface headers.
+2. Identify failed interface lines.
+3. Retrieve source system and external order references.
+4. Retrieve error codes and descriptions.
+5. Retrieve processing history.
+6. Calculate processing inactivity.
+7. Determine whether a message is eligible for reprocessing.
+8. Return structured results.
+
+Initial illustrative reprocessing rules:
+
+- Missing mandatory fields: not eligible until corrected.
+- Invalid SKU: not eligible until master data is corrected.
+- Duplicate message: not eligible for another processing attempt.
+- Already successfully processed message: not eligible.
+- Temporary connectivity or transient processing failure: potentially eligible, subject to configured retry limits.
+- Unknown error: manual investigation required.
+
+These are MVP rules, not claims about universal Dispatcher WMS reprocessing behaviour.
+
+Keep eligibility checks separate from actual reprocessing.
+
+## 5.4 Package 3: PKG_AIPWMS_MONITORING
+
+Responsible for monitoring queries and exception detection.
+
+Implement procedures/functions such as:
+
+- GET_RECENT_ORDER_ACTIVITY
+- GET_NEW_ORDERS
+- GET_ORDERS_WITH_ALLOCATION_SHORTAGES
+- GET_PENDING_INTERFACE_ORDERS
+- GET_PROCESSING_INACTIVITY
+- GET_OPERATIONAL_EXCEPTIONS
+
+Support configurable thresholds, including the 30-minute interface inactivity threshold.
+
+Avoid embedding monitoring thresholds in multiple places.
+
+## 5.5 Package 4: PKG_AIPWMS_AUDIT
+
+Responsible for database-side investigation audit records.
+
+Implement procedures/functions to:
+
+- Record investigation start and completion.
+- Record agent execution summaries.
+- Record tool execution summaries.
+- Record errors.
+- Retrieve investigation history.
+
+Only this controlled audit functionality should write to the database in the initial MVP.
+
+Operational WMS tables must remain unchanged by the investigation application.
+
+## 5.6 PL/SQL output contracts
+
+Prefer structured output.
+
+Use SYS_REFCURSOR or other version-compatible output structures for query results.
+
+For more complex analysis, return a documented structured result.
+
+Define clear package specifications and package bodies.
+
+Provide meaningful error codes and error messages.
+
+Do not silently swallow Oracle exceptions.
+
+Use appropriate transaction handling.
+
+Avoid committing transactions inside general-purpose read-only analysis procedures.
+
+---
+
+# 6. Python Oracle Integration Layer
+
+Implement a dedicated Oracle connectivity module using `python-oracledb`.
+
+Initially use Thin mode unless the local environment requires Thick mode.
+
+Use environment variables:
+
+    ORACLE_USER=AIPWMS
+    ORACLE_PASSWORD=
+    ORACLE_HOST=localhost
+    ORACLE_PORT=1521
+    ORACLE_SERVICE_NAME=
+    GEMINI_API_KEY=
+
+Provide a `.env.example` file containing placeholders only.
+
+Never commit `.env`.
+
+Implement:
+
+- Connection management.
+- Connection pooling where appropriate.
+- Connection health checks.
+- Database exception handling.
+- Bind variables.
+- PL/SQL package invocation.
+- Cursor handling.
+- Structured result conversion.
+- Safe logging.
+
+Do not allow agents or LLM-generated content to construct arbitrary SQL.
+
+All database access must go through approved Python service methods and PL/SQL package interfaces.
+
+Create a database health endpoint:
+
+    GET /api/health/database
+
+It should confirm whether the Oracle connection is available without exposing credentials or sensitive database details.
+
+---
+
+# 7. Agent Design
+
+## 7.1 AIPWMS Supervising Agent
+
+This is the main parent agent.
+
+Responsibilities:
+
+1. Receive a monitoring request or user investigation request.
+2. Understand the investigation objective.
+3. Identify which specialist agent should handle the issue.
+4. Invoke the appropriate agent tools.
+5. Evaluate returned evidence.
+6. Decide whether further investigation is required.
+7. Invoke another specialist agent if necessary.
+8. Consolidate findings.
+9. Generate the final investigation report.
+
+The Supervisor must not perform all database analysis itself.
+
+It should delegate domain-specific work.
+
+Implement a configurable maximum number of agent/tool iterations to prevent infinite loops.
+
+## 7.2 Allocation Agent
+
+Responsibilities:
+
+1. Receive an affected order ID or allocation investigation request.
+2. Retrieve allocation details through approved tools.
+3. Retrieve shortage information.
+4. Analyse inventory availability.
+5. Review allocation history.
+6. Determine likely failure causes.
+7. Check whether another allocation attempt is eligible.
+8. Return structured findings and supporting evidence.
+
+The Allocation Agent must not directly update allocations or inventory.
+
+## 7.3 Interface Monitoring Agent
+
+Responsibilities:
+
+1. Receive an interface monitoring request.
+2. Retrieve relevant interface header and line information.
+3. Retrieve interface processing history.
+4. Identify error conditions.
+5. Check the last successful processing timestamp.
+6. Evaluate processing inactivity.
+7. Check reprocessing eligibility.
+8. Return structured findings and supporting evidence.
+
+The Interface Monitoring Agent must not directly reprocess messages.
+
+## 7.4 Future agent extensibility
+
+Design the agent registry so future agents can be added without redesigning the entire application.
+
+Future agents include:
+
+- Picking Agent.
+- Packing Process Agent.
+- Stock Movements Agent.
+- Vehicle Loading Agent.
+- Shipment Agent.
+- Database Monitoring Agent.
+- System Overview Agent.
+- Stakeholders Management Agent.
+
+Do not implement these future agents in this MVP.
+
+---
+
+# 8. Investigation Workflows
+
+## 8.1 Workflow A: Allocation investigation
+
+Implement the following flow.
+
+1. Supervisor receives an investigation request or a monitoring scan.
+2. Supervisor checks recent order activity.
+3. Identify orders with allocation exceptions or generation shortages.
+4. If there is no new order activity for a configurable period, inspect the order interface activity.
+5. Check generation shortage records.
+6. If shortages exist, invoke the Allocation Agent.
+7. Allocation Agent retrieves:
+   - Order ID.
+   - Order status.
+   - Order date.
+   - SKU.
+   - Required quantity.
+   - Available quantity.
+   - Shortage quantity.
+   - Allocation history.
+   - Failure details.
+8. Allocation Agent analyses the information using PL/SQL results.
+9. If evidence is incomplete, it may invoke additional tools, subject to a maximum retry/iteration limit.
+10. Supervisor may invoke Interface Monitoring Agent if the allocation failure appears related to inbound order processing.
+11. Supervisor consolidates the findings.
+12. Send relevant structured evidence and conversation history to Gemini.
+13. Generate a final investigation report.
+14. Display the report and complete execution trace in the AIPWMS console.
+
+Do not use an arbitrary retry loop that repeats the same database query without a reason.
+
+Each additional iteration must have a defined purpose.
+
+## 8.2 Workflow B: Interface monitoring investigation
+
+1. Supervisor checks `INTERFACE_ORDER_HEADER` and `INTERFACE_ORDER_LINE`.
+2. Identify failed or pending interface records.
+3. Invoke Interface Monitoring Agent when an exception is detected.
+4. Retrieve:
+   - Interface header ID.
+   - External order ID.
+   - Source system.
+   - Message status.
+   - Error code.
+   - Error message.
+   - Last processing timestamp.
+   - Last successful processing timestamp.
+   - Related interface line information.
+5. Evaluate the processing inactivity threshold.
+6. If the last successful order processing time exceeds 30 minutes and no corresponding interface failures explain the delay:
+   - Return an operational impact assessment.
+   - Identify the appropriate stakeholder escalation recommendation.
+   - Recommend a Sev2 incident with OMS as an advisory action where justified.
+7. Otherwise, analyse the actual interface failures using the defined PL/SQL business rules.
+8. Evaluate reprocessing eligibility.
+9. Return a structured investigation report.
+
+Important:
+
+The Stakeholders Management Agent is a future component.
+
+For this MVP, only simulate its reasoning as an advisory recommendation.
+
+Do not send emails, create real incidents, notify stakeholders or reprocess interface messages.
+
+## 8.3 Workflow C: Cross-module investigation
+
+Demonstrate at least one scenario where the Supervisor invokes both specialist agents.
+
+Example:
+
+An order has not completed allocation.
+
+The Allocation Agent identifies a shortage or incomplete allocation.
+
+The Supervisor determines that the order may also have an inbound interface issue.
+
+It invokes Interface Monitoring Agent.
+
+Both agents return structured findings.
+
+The Supervisor combines the evidence and produces a consolidated investigation report.
+
+This is important to demonstrate multi-agent collaboration rather than isolated tool execution.
+
+---
+
+# 9. Assignment 3: Agentic AI Requirements
+
+This project must satisfy the following requirements explicitly.
+
+## 9.1 Multiple LLM calls in a loop
+
+Implement a genuine agentic loop.
+
+The application must make multiple LLM calls during an investigation.
+
+Every subsequent LLM request must include the relevant prior interaction history, including:
+
+- Previous user request.
+- Previous assistant response.
+- Agent selection.
+- Tool calls.
+- Tool arguments.
+- Tool execution results.
+- Tool errors.
+- Previous analysis summaries.
+- Current investigation state.
+
+Use the provider's supported tool-calling format or an equivalent structured orchestration format.
+
+Do not simply call Gemini once after executing every database query.
+
+The model must be able to evaluate tool results and decide what additional investigation is required.
+
+Implement safeguards:
+
+- Maximum iteration count.
+- Maximum tool calls per investigation.
+- Tool execution timeout.
+- Validation of tool arguments.
+- Error handling.
+- Cancellation or graceful termination.
+- Protection against repeated identical tool calls.
+
+## 9.2 Minimum three custom tools
+
+Implement at least three genuinely useful custom tools.
+
+Recommended initial tools:
+
+1. `get_recent_order_activity`
+2. `get_allocation_shortages`
+3. `get_order_allocation_details`
+4. `get_interface_order_errors`
+5. `get_last_successful_interface_time`
+6. `calculate_order_impact`
+7. `check_reprocessing_eligibility`
+
+Each tool must have:
+
+- Unique name.
+- Clear description.
+- Input schema.
+- Validated parameters.
+- Defined output schema.
+- Error handling.
+- Execution logging.
+- Appropriate agent permissions.
+
+Each tool must call an approved Python service method, which in turn invokes an approved PL/SQL package.
+
+Tools must not execute arbitrary LLM-generated SQL.
+
+## 9.3 Execution trace
+
+Display an observable execution trace.
+
+Do not expose private chain-of-thought or hidden reasoning.
+
+The trace must show:
+
+- Investigation ID.
+- Current agent.
+- Agent selection event.
+- Tool selected.
+- Tool arguments.
+- Tool execution status.
+- Tool result summary.
+- Execution duration.
+- LLM request/response event.
+- Iteration number.
+- Any errors.
+- Final completion status.
+
+Example:
+
+    Investigation Started
+       |
+    Supervisor Agent
+       |
+    Tool: get_recent_order_activity
+       |
+    Oracle / PL/SQL execution
+       |
+    Result: Order activity identified
+       |
+    Supervisor selects Allocation Agent
+       |
+    Allocation Agent
+       |
+    Tool: get_allocation_shortages
+       |
+    Result: Shortage identified
+       |
+    Tool: get_order_allocation_details
+       |
+    Result: Inventory insufficient for one SKU
+       |
+    Supervisor evaluates findings
+       |
+    Gemini report generation
+       |
+    Investigation Completed
+
+The UI must distinguish:
+
+- Agent activity.
+- Tool activity.
+- Database activity.
+- LLM activity.
+
+Do not display fabricated tool execution events.
+
+The trace must be generated from actual backend events.
+
+---
+
+# 10. LLM Integration
+
+Create a provider-independent LLM service abstraction.
+
+Initial provider: Gemini.
+
+Responsibilities:
+
+- Build structured prompts.
+- Maintain conversation history.
+- Submit tool definitions where supported.
+- Process model tool-call requests.
+- Return structured responses.
+- Handle API errors.
+- Handle timeouts and rate limits.
+- Validate final report structure.
+
+Do not expose API keys to the frontend.
+
+Do not include unnecessary sensitive database information in LLM prompts.
+
+Only send the structured evidence required for the investigation.
+
+The LLM should provide explanations based on database evidence.
+
+It must clearly distinguish:
+
+- Confirmed database findings.
+- Rule-based analysis.
+- Probable causes.
+- Recommendations.
+- Unknown or missing information.
+
+The LLM must never invent an order status, SKU, shortage quantity, error code or processing timestamp.
+
+If the evidence is insufficient, it must say so.
+
+Implement a mock LLM provider for deterministic local testing when a Gemini API key is unavailable.
+
+---
+
+# 11. Investigation Report
+
+Generate a structured report with the following sections:
+
+### Investigation Summary
+Short description of the issue.
+
+### Affected Orders
+Order IDs and relevant order details.
+
+### Detected Exceptions
+Shortage, interface failure or processing delay.
+
+### Evidence
+Database-derived findings with relevant references.
+
+### Root Cause Assessment
+Likely cause, with confidence and supporting evidence.
+
+### Operational Impact
+Potential impact on warehouse operations.
+
+### Reprocessing / Recovery Eligibility
+Whether a retry or reprocessing action is eligible according to the implemented rules.
+
+### Recommended Actions
+Suggested next steps.
+
+### Escalation Recommendation
+Whether an escalation is recommended and why.
+
+### Limitations
+Any missing data, assumptions or uncertainties.
+
+Use structured JSON internally for the report and render it cleanly in the frontend.
+
+Do not treat an LLM-generated confidence score as a statistically calibrated probability.
+
+---
+
+# 12. Frontend: AIPWMS Operational Console
+
+Build a professional, modern warehouse monitoring dashboard.
+
+The interface should feel like an enterprise operational monitoring product rather than a basic chatbot.
+
+Suggested pages or sections:
+
+## Dashboard
+
+Display:
+
+- Total monitored orders.
+- Orders with allocation exceptions.
+- Generation shortages.
+- Interface failures.
+- Delayed processing cases.
+- Active investigations.
+- Recent investigation history.
+
+These metrics must be retrieved from Oracle-backed APIs.
+
+## Investigation Console
+
+Provide:
+
+- Order ID search.
+- Investigation type selection.
+- Start Investigation button.
+- Optional Scan Now action.
+- Investigation status.
+- Final report.
+
+## Agent Activity Panel
+
+Display:
+
+- Supervisor Agent.
+- Allocation Agent.
+- Interface Monitoring Agent.
+- Agent status.
+- Current activity.
+- Delegation history.
+
+## Execution Trace Panel
+
+Display actual events in chronological order.
+
+Provide expandable details for tool arguments and results.
+
+Mask sensitive information where appropriate.
+
+## Investigation Report Panel
+
+Display:
+
+- Summary.
+- Affected order details.
+- Evidence.
+- Root cause assessment.
+- Operational impact.
+- Recovery eligibility.
+- Recommendations.
+
+## Database Status
+
+Display whether Oracle connectivity is healthy.
+
+Do not display credentials, connection strings containing secrets or unnecessary infrastructure information.
+
+---
+
+# 13. API Design
+
+Create REST APIs with clear request and response schemas.
+
+Suggested endpoints:
+
+    GET  /api/health
+    GET  /api/health/database
+
+    GET  /api/dashboard/summary
+    GET  /api/orders/{order_id}
+
+    POST /api/investigations
+    GET  /api/investigations/{investigation_id}
+    GET  /api/investigations/{investigation_id}/trace
+    GET  /api/investigations/{investigation_id}/report
+
+    POST /api/monitoring/scan
+
+Use appropriate HTTP status codes.
+
+Validate all incoming requests using Pydantic.
+
+Return consistent error responses.
+
+Do not expose stack traces or database internals to the frontend.
+
+---
+
+# 14. Security and Responsible AI
+
+Implement the following:
+
+- Environment-based configuration.
+- No hardcoded secrets.
+- Input validation.
+- Parameterised database operations.
+- Restricted database permissions.
+- Agent-specific tool permissions.
+- No arbitrary SQL execution.
+- No automatic operational data modification.
+- Safe error handling.
+- Audit logging.
+- Sensitive information masking.
+- LLM input minimisation.
+- Clear separation between evidence and AI-generated interpretation.
+
+The application must not perform real allocation, inventory updates, interface reprocessing, incident creation or stakeholder notification.
+
+Reprocessing eligibility is an advisory assessment only.
+
+Actual reprocessing and other write operations may be considered in a later release with explicit human approval, permission checks, idempotency controls and audit trails.
+
+---
+
+# 15. Project Structure
+
+Use a clean modular project structure similar to:
+
+    aipwms/
+    |
+    +-- backend/
+    |   |
+    |   +-- app/
+    |   |   |
+    |   |   +-- main.py
+    |   |   +-- config.py
+    |   |   |
+    |   |   +-- api/
+    |   |   |   +-- routes/
+    |   |   |
+    |   |   +-- database/
+    |   |   |   +-- connection.py
+    |   |   |   +-- oracle_service.py
+    |   |   |
+    |   |   +-- agents/
+    |   |   |   +-- supervisor_agent.py
+    |   |   |   +-- allocation_agent.py
+    |   |   |   +-- interface_agent.py
+    |   |   |   +-- agent_registry.py
+    |   |   |
+    |   |   +-- tools/
+    |   |   |   +-- allocation_tools.py
+    |   |   |   +-- interface_tools.py
+    |   |   |   +-- monitoring_tools.py
+    |   |   |   +-- tool_registry.py
+    |   |   |
+    |   |   +-- llm/
+    |   |   |   +-- base_provider.py
+    |   |   |   +-- gemini_provider.py
+    |   |   |   +-- mock_provider.py
+    |   |   |
+    |   |   +-- orchestration/
+    |   |   |   +-- agent_orchestrator.py
+    |   |   |   +-- execution_loop.py
+    |   |   |   +-- investigation_state.py
+    |   |   |
+    |   |   +-- schemas/
+    |   |   +-- services/
+    |   |   +-- audit/
+    |   |   +-- utils/
+    |   |
+    |   +-- tests/
+    |   +-- requirements.txt
+    |   +-- .env.example
+    |
+    +-- frontend/
+    |   |
+    |   +-- src/
+    |   |   +-- components/
+    |   |   +-- pages/
+    |   |   +-- services/
+    |   |   +-- types/
+    |   |   +-- App.tsx
+    |   |
+    |   +-- package.json
+    |
+    +-- database/
+    |   |
+    |   +-- 01_create_user.sql
+    |   +-- 02_create_tables.sql
+    |   +-- 03_create_indexes_constraints.sql
+    |   +-- 04_create_sequences.sql
+    |   +-- 05_create_packages.sql
+    |   +-- 06_seed_test_data.sql
+    |   +-- 07_validation_queries.sql
+    |   +-- 08_reset_test_data.sql
+    |
+    +-- docs/
+    |   +-- architecture.md
+    |   +-- database_design.md
+    |   +-- business_rules.md
+    |   +-- agent_workflows.md
+    |   +-- api_documentation.md
+    |   +-- setup_guide.md
+    |
+    +-- README.md
+
+Adjust the structure if needed, but maintain clear separation of concerns.
+
+---
+
+# 16. Testing Strategy
+
+Implement meaningful tests.
+
+### Database tests
+
+- Oracle connectivity.
+- Schema object validation.
+- PL/SQL package execution.
+- Allocation shortage analysis.
+- Interface failure analysis.
+- Reprocessing eligibility.
+- Monitoring threshold calculations.
+
+### Tool tests
+
+- Valid arguments.
+- Invalid arguments.
+- Missing records.
+- Oracle exceptions.
+- Correct output schemas.
+- Permission restrictions.
+
+### Agent tests
+
+- Supervisor delegates to Allocation Agent.
+- Supervisor delegates to Interface Monitoring Agent.
+- Allocation Agent identifies shortages.
+- Interface Agent identifies processing failures.
+- Supervisor invokes both agents in a cross-module investigation.
+- Agent loop terminates at its configured limit.
+- Repeated tool calls are controlled.
+
+### LLM tests
+
+- Multiple LLM calls occur in a single investigation.
+- Prior interactions are included in subsequent requests.
+- Tool results are correctly incorporated.
+- Invalid model tool arguments are rejected.
+- LLM errors are handled.
+- Mock provider enables deterministic testing.
+
+### End-to-end scenarios
+
+1. Allocation shortage investigation.
+2. Interface failure investigation.
+3. Delayed processing investigation.
+4. Cross-module investigation.
+
+The MVP must be demonstrable without requiring a live production WMS.
+
+---
+
+# 17. Implementation Phases
+
+Build this project incrementally.
+
+Do not generate the entire application in one uncontrolled step.
+
+## Phase 1 — Oracle Environment and Database
+
+- Detect Oracle Database version.
+- Validate database connectivity.
+- Create the dedicated AIPWMS schema.
+- Create tables, indexes and constraints.
+- Create synthetic WMS data.
+- Validate the data using SQL Developer.
+- Document database setup.
+
+Deliverable: Working Oracle database with realistic synthetic WMS records.
+
+## Phase 2 — PL/SQL Business Logic
+
+- Create the four PL/SQL packages.
+- Implement allocation analysis.
+- Implement interface analysis.
+- Implement monitoring queries.
+- Implement audit functionality.
+- Validate package outputs in SQL Developer.
+
+Deliverable: Independently working and tested PL/SQL business rules.
+
+## Phase 3 — Python Database Integration and Tools
+
+- Establish Oracle connectivity.
+- Implement package wrappers.
+- Implement Python service methods.
+- Create at least six useful agent-facing tools.
+- Validate tool input/output schemas.
+
+Deliverable: Working Python tools retrieving real data from Oracle.
+
+## Phase 4 — Specialist Agents
+
+- Implement Allocation Agent.
+- Implement Interface Monitoring Agent.
+- Add agent registry.
+- Add agent-specific tool permissions.
+- Test their investigation workflows.
+
+Deliverable: Working specialist agents.
+
+## Phase 5 — Supervisor and Agentic Loop
+
+- Implement AIPWMS Supervising Agent.
+- Implement multi-agent delegation.
+- Implement multiple LLM calls in a loop.
+- Preserve full relevant interaction history.
+- Add iteration limits.
+- Add execution tracing.
+- Implement cross-module investigation.
+
+Deliverable: Genuine multi-agent investigation workflow satisfying Assignment 3.
+
+## Phase 6 — Gemini Integration
+
+- Implement Gemini provider.
+- Add structured tool calling.
+- Add final report generation.
+- Add mock LLM provider.
+- Add API error handling.
+
+Deliverable: Evidence-based LLM investigation reports.
+
+## Phase 7 — Frontend Console
+
+- Build dashboard.
+- Build investigation console.
+- Build agent activity panel.
+- Build execution trace.
+- Build report display.
+- Connect to FastAPI endpoints.
+
+Deliverable: Demonstrable AIPWMS MVP.
+
+## Phase 8 — Testing and Documentation
+
+- Run database tests.
+- Run backend tests.
+- Run agentic workflow tests.
+- Run end-to-end scenarios.
+- Complete README.
+- Complete architecture and setup documentation.
+- Prepare a demonstration scenario.
+
+Deliverable: Working, documented and demonstrable MVP.
+
+---
+
+# 18. Development Rules for the Coding Agent
+
+Follow these rules throughout implementation.
+
+1. First inspect the existing repository before creating or modifying files.
+2. Do not overwrite existing work without understanding it.
+3. Explain the architecture and implementation decisions.
+4. Build one phase at a time.
+5. Do not skip database validation.
+6. Do not use JSON files as the primary WMS data source.
+7. Do not move WMS business rules into LLM prompts.
+8. Do not allow LLMs to execute arbitrary SQL.
+9. Do not create dummy agent traces.
+10. Do not fabricate database results.
+11. Do not expose private chain-of-thought.
+12. Keep the implementation understandable and maintainable.
+13. Provide commands to run and test each phase.
+14. Provide SQL scripts that can be executed directly in Oracle SQL Developer.
+15. If an Oracle feature is unsupported by the detected version, provide a compatible alternative.
+16. Keep all business rules documented and independently testable.
+17. Keep the architecture extensible without overengineering the MVP.
+
+At the end of each phase, provide:
+
+- Files created or modified.
+- Architecture decisions.
+- SQL scripts or commands to execute.
+- Tests performed.
+- Test results.
+- Known limitations.
+- Next phase prerequisites.
+
+Do not proceed to a database-dependent phase until the previous phase has been validated.
+
+---
+
+# 19. Definition of Done
+
+The MVP is complete when:
+
+- The local Oracle database contains synthetic WMS data.
+- The dedicated AIPWMS schema is working.
+- PL/SQL packages implement the initial WMS business rules.
+- Python connects to Oracle successfully.
+- At least three custom tools work.
+- Allocation and Interface Monitoring specialist agents work.
+- The Supervisor coordinates their investigations.
+- At least one investigation invokes multiple agents.
+- A single investigation triggers multiple LLM calls in a loop.
+- Subsequent LLM calls include prior interaction and tool results.
+- Actual tool execution traces are displayed.
+- Gemini produces an evidence-based final report.
+- The mock provider supports local testing.
+- The frontend displays investigation results.
+- No operational WMS data is modified.
+- Setup and demonstration instructions are documented.
+
+The result must be a working Agentic AI MVP, not merely a prototype UI or a chatbot.
+
+---
+
+# 20. First Action: Start with Environment Discovery
+
+Before implementing anything, do the following:
+
+1. Inspect the repository and identify any existing project files.
+2. Identify the installed Python and Node.js versions.
+3. Confirm the Oracle connection details available to the developer without requesting or exposing passwords.
+4. Determine the Oracle Database version.
+5. Check whether the developer has permission to create a dedicated AIPWMS user/schema.
+6. Identify the database service name and connection configuration.
+7. Present the proposed implementation plan and any environment blockers.
+
+If the Oracle database is not yet configured, explain exactly how to connect or install a suitable local Oracle Database and how to create the AIPWMS schema.
+
+Do not assume that clicking the Oracle SQL Developer welcome-page links means a database is already installed.
+
+**Begin with Phase 1 only. Do not start generating all application code immediately.**
+
+PS:
+
+You may create the necessary details as PLSQL files and keep it in the repo, I can move them into DB.. else APIWMS is already connected; you can try there as well
