@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Change Impact &amp; Test Agent</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <div class="shell">
+      <p class="eyebrow">ASSIGNMENT 03 / LOCAL PROTOTYPE</p>
+      <h1>Change Impact <span>&amp;</span> Test Agent</h1>
+      <p>Inspect a Git change, follow the agent's tool calls, and approve tests before they run.</p>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="panel">
+      <div class="section-title"><h2>Start an investigation</h2><span id="provider" class="badge">Checking provider...</span></div>
+      <label for="comparison-mode">Comparison</label>
+      <select id="comparison-mode">
+        <option value="github_pr">GitHub pull request link</option>
+        <option value="branch">Local branch review</option>
+        <option value="working_tree">Working tree: local tracked changes</option>
+      </select>
+      <div id="pr-field">
+        <label for="pr-url">GitHub pull request URL</label>
+        <input id="pr-url" type="url" placeholder="https://github.com/owner/repository/pull/123" autocomplete="off" />
+      </div>
+      <label for="repo" id="repo-label">Local repository folder (optional; required for tests)</label>
+      <input id="repo" type="text" placeholder="C:\path\to\your\repository" autocomplete="off" />
+      <div id="base-field">
+        <label for="base">Base branch, tag or commit</label>
+        <input id="base" type="text" value="main" />
+      </div>
+      <div id="feature-field">
+        <label for="feature">Feature branch, tag or commit</label>
+        <input id="feature" type="text" value="HEAD" placeholder="feature/changeimpactandtestagent" />
+      </div>
+      <p class="hint" id="comparison-hint">Reads the PR from GitHub and reviews its pinned commits.</p>
+      <label for="question">What would you like to investigate?</label>
+      <textarea id="question" rows="3">Review these changes, identify possible impact, and suggest appropriate tests.</textarea>
+      <div class="notice">
+        <strong>Privacy:</strong> In Gemini mode, file names, diffs, questions, and test output are sent to Google.
+        There is no automatic secret redaction. Use only a synthetic repository or material you are allowed to share.
+      </div>
+      <label class="check"><input id="share" type="checkbox" /> I understand the evidence will be sent to Gemini.</label>
+      <button id="start">Start investigation</button>
+      <p id="status" role="status" aria-live="polite"></p>
+      <p id="error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section id="approval" class="panel approval" hidden>
+      <h2>Approval required</h2>
+      <p>The agent requests the predefined Python unittest suite. Tests can execute arbitrary code on your machine, access the network, or modify files; they are not sandboxed.</p>
+      <p id="approval-scope" class="hint"></p>
+      <pre>python -m unittest discover -s tests -p test_*.py</pre>
+      <button id="approve">Approve and run tests</button>
+      <button id="decline" class="secondary">Decline</button>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <div><h2>Agent activity</h2><p class="hint">Decision summaries, tool calls and results—not private chain-of-thought.</p></div>
+        <button id="export" class="secondary" disabled>Download conversation</button>
+      </div>
+      <p class="hint">Review downloaded logs for sensitive information before sharing or committing them.</p>
+      <div id="trace" aria-live="polite"><p class="hint" id="empty">The investigation trace will appear here.</p></div>
+    </section>
+  </main>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

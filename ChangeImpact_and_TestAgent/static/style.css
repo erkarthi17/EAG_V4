@@ -1,0 +1,29 @@
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #1d2b37; background: #f3f6f7; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+.shell { max-width: 920px; margin: auto; padding: 0 20px; }
+header { background: #102b38; color: #f5faf9; padding: 32px 0; }
+header h1 { margin: 4px 0; font-size: clamp(26px, 4vw, 36px); }
+header h1 span { color: #79d4c3; }
+header p { color: #c8dedb; margin: 8px 0; }
+.eyebrow { font-weight: 700; font-size: 11px; letter-spacing: .14em; }
+main { padding-top: 20px !important; padding-bottom: 40px !important; }
+.panel { background: white; border: 1px solid #dbe5e5; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+.section-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+h2 { font-size: 18px; margin: 0 0 8px; }
+label { display: block; font-size: 13px; font-weight: 650; margin: 13px 0 5px; }
+input[type=text], input[type=url], textarea, select { width: 100%; border: 1px solid #b9c9c9; border-radius: 6px; padding: 9px; font: inherit; }
+textarea { resize: vertical; }
+.hint { color: #5d7077; font-size: 12px; margin: 6px 0 10px; }
+.notice, .approval { background: #fff8e6; border-color: #efdc9e; }
+.notice { border-left: 3px solid #d5a12b; padding: 10px; margin-top: 14px; font-size: 13px; }
+.check { display: flex; gap: 8px; align-items: center; font-weight: normal; }
+button { background: #146f64; color: white; border: 0; border-radius: 6px; padding: 9px 14px; font: inherit; font-weight: 650; cursor: pointer; }
+button.secondary { background: #e6eeee; color: #1d4546; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.badge { font-size: 12px; background: #dceeea; color: #225d55; border-radius: 20px; padding: 5px 10px; }
+.error { color: #a32025; }
+.event { border-left: 3px solid #a7cac4; padding: 4px 12px; margin: 12px 0; }
+.event h3 { margin: 0; font-size: 13px; color: #285d58; }
+pre { background: #f4f7f7; padding: 10px; border-radius: 6px; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 12px; }
+[hidden] { display: none !important; }
