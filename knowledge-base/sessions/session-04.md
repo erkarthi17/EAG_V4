@@ -189,3 +189,23 @@ Key interview points:
 - Loop repeats: tool result goes back to LLM, which may call more tools before final answer. Agent harness enforces iteration limits and approvals each turn.
 - Errors return as structured tool results so LLM can retry, pick alternate tool, or ask user.
 - Warehouse example: user asks "why is order 123 stuck?" -> LLM picks get_order_status -> MCP server queries WMS -> result back -> LLM picks get_inventory_exception -> ... -> plain-English root cause, with approval required before any stock adjustment write.
+
+## MCP contract tests — the default nine (Karthick, 30 Dec 2026)
+
+As an FDE, it's our responsibility to write the contracts for any MCP server we will be using. We don't own the server, so we own the contract that proves it behaves safely in our harness. These nine must pass as part of the contract test script execution/outcome:
+
+1. **Tool names and fields stay the same** — schema stability; a rename/removal is a breaking change and must fail loudly, not silently at runtime.
+2. **Only read tools are marked read-only** — annotations must match reality; a "read" tool that mutates is a trust breach.
+3. **New information can be read back** — write-then-read consistency; a 200 OK alone proves nothing.
+4. **Missing information gives useful advice** — structured error: what's missing, valid options, next step, so the LLM can self-correct instead of guessing.
+5. **A bad status is refused** — invalid enum/state rejected server-side, never silently coerced to a default.
+6. **Read access never allows a write** — least privilege enforced at the server, not just hidden in the UI/harness.
+7. **A read survives two failures** — reads are idempotent and safe to retry with backoff.
+8. **A write is tried only once** — writes are not blindly retried; idempotency key or no retry, to avoid duplicates.
+9. **The API token never leaks** — not in tool output, errors, logs or LLM context; secrets stay harness/server-side.
+
+Optional additions for a complete set:
+10. Approval required before any destructive/consequential write (harness gate).
+11. Audit trace for every call (who, tool, arguments hash, result).
+
+Interview line: "I don't trust an MCP server because it lists tools — I trust it because my contract tests prove stability, read/write separation, structured errors, safe retries and secret hygiene on every vendor upgrade."
