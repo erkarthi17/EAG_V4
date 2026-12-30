@@ -52,3 +52,28 @@ Each enterprise system — WMS, OMS, WCS, carrier, ERP — exposes an MCP server
 ## Assignment
 
 MCP server combining internet access, CRUD, local tools and a UI; one prompt exercising all three; read-only refusal on writes; at least 3 contract tests; demo plus repo.
+
+## My mental model (Karthick, 30 Dec 2026)
+
+```
+User
+  -> Agent + MCP Client (Harness Engineering)
+       No tools should be written in the agent file;
+       user-level control is defined here
+     -> LLM (OpenAI, Gemini, etc.)
+          -> MCP Server
+               List of tools and their attributes/descriptions;
+               alternate suggestions if MCP server <-> app interaction fails
+               -> Application
+```
+
+MCP is about defining the right tools with the right descriptions, based on which the LLM takes the call via the agent.
+
+Refinements:
+- Agent/harness owns loop, permissions, approvals, iteration limits; tool implementations live in MCP servers, not the agent file.
+- LLM selects tool + arguments from advertised names/descriptions/schemas; MCP server executes against the application. Tool descriptions are the interface.
+- MCP primitives: Tools (model-invoked actions), Resources (app-exposed data/context), Prompts (reusable templates).
+- Failures: structured, LLM-friendly errors the model can reason about; idempotent writes; read/write separation; credentials held by harness/server, never exposed to LLM; harness enforces approval before consequential calls.
+- Transport: stdio local, streamable HTTP remote, JSON-RPC underneath, OAuth 2.1 for remote auth.
+
+Interview one-liner: "MCP separates the agent harness from tool implementation: the server advertises well-described tools/resources/prompts, the LLM selects, the client/harness enforces permissions and approvals, and the server executes against the application."
