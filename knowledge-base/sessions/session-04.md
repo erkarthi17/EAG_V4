@@ -209,3 +209,18 @@ Optional additions for a complete set:
 11. Audit trace for every call (who, tool, arguments hash, result).
 
 Interview line: "I don't trust an MCP server because it lists tools — I trust it because my contract tests prove stability, read/write separation, structured errors, safe retries and secret hygiene on every vendor upgrade."
+
+## Deferred tool loading / progressive discovery (Karthick's framing, 30 Dec 2026)
+
+An MCP server can have a large number of tools based on its configuration. If the agent passes User Query + complete list of all tools retrieved from the MCP server on every turn, input tokens are very high, which increases cost. As an FDE / Agentic AI Engineer it's our responsibility to:
+
+1. Fetch all tools available in the MCP server once and keep them in the agent-side cache/registry (harness, not LLM context).
+2. Expose only a lightweight index to the LLM first — tool names + one-line descriptions, or a `search_tools` meta-tool — not full JSON schemas.
+3. Based on the LLM's request/selection, retrieve only that particular tool's full schema and pass it back to the LLM with the user query.
+4. LLM then calls the tool with arguments; harness enforces permissions/approvals as usual.
+
+Result: fewer input tokens (schemas are the bulk), lower processing cost and latency, more context left for actual work, and usually better tool-selection accuracy because there is less noise.
+
+Trade-offs: extra round-trip to load a tool; cache invalidation when server tools change (re-list on reconnect / version check); discovery quality depends on good tool descriptions — a badly described tool is never found.
+
+Interview one-liner: "Progressive discovery: cache the full tool registry in the harness, expose a searchable index to the LLM, load full schemas only for selected tools."
