@@ -142,3 +142,50 @@ Gate order demo: approval → token → schema → permission → backend.
 - "Why stateless?" Sessions pin replica; stateless scales horizontally.
 - "Provider renamed tool overnight?" Runtime discovery new list; contract tests catch; shim/adapt.
 - Warehouse line: one MCP server per system record WMS/OMS/WCS/carrier owned each team, read/write separated, stock adjustments harness approval idempotent writes, contract tests every server vendor upgrade can't silently break inventory truth.
+
+## Architecture: agent run with MCP tools (Karthick's flow, 30 Dec 2026)
+
+Yes — represent this as a sequence/architecture diagram; it is the clearest interview explanation of MCP.
+
+```
+User (plain English)
+  |
+  v
+Agent + MCP Client  (harness: loop, permissions, approvals, user control)
+  |  1. On startup/connect: MCP client asks MCP server "list tools"
+  |     Server returns tool names, descriptions, input schemas
+  v
+LLM (Gemini / OpenAI / any model)
+     2. Agent sends user question + tool list to LLM
+     3. LLM decides: for this question, execute THIS tool with THESE arguments
+  |
+  v
+Agent + MCP Client
+     4. Harness checks permission/approval (write? consequential?)
+     5. MCP client requests MCP server: execute tool X
+  |
+  v
+MCP Server  (tool implementations live here, not in agent file)
+     6. Executes tool against Application (DB/API/WMS):
+        retrieve rows, update table, call service, etc.
+     7. Application result/error returns to MCP server
+  |
+  v
+Agent
+     8. Passes tool output back to LLM: "you asked for X, here is result"
+  |
+  v
+LLM
+     9. Validates/interprets output; either requests another tool (loop to 3)
+        or composes final answer in plain English
+  |
+  v
+Agent -> User (plain English response)
+```
+
+Key interview points:
+- Tool discovery happens first (client lists tools from server), before LLM decision.
+- LLM never executes anything and never speaks MCP directly; it only selects tool + arguments. Harness/client speaks MCP; server executes.
+- Loop repeats: tool result goes back to LLM, which may call more tools before final answer. Agent harness enforces iteration limits and approvals each turn.
+- Errors return as structured tool results so LLM can retry, pick alternate tool, or ask user.
+- Warehouse example: user asks "why is order 123 stuck?" -> LLM picks get_order_status -> MCP server queries WMS -> result back -> LLM picks get_inventory_exception -> ... -> plain-English root cause, with approval required before any stock adjustment write.
