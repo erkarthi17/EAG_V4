@@ -52,3 +52,42 @@ Structured output discipline mirrors EDI/API contracts between WMS, OMS and WCS:
 ## Assignment
 
 LLM inside the Chrome extension with JSON schema, validation and retries; compare models and report valid-JSON rate, latency and cost in a README table, plus demo.
+
+## Depth additions (full transcript review, 30 Dec 2026)
+
+### Tokenization / sequence modelling
+- Vocabulary size trade-off: ~50k→100k→200k+ (instructor), diminishing English savings, larger candidate set scored each step. Code indentation merging was a sharp win, then flattened.
+- Surface form changes identity: leading space/capital = different token ID. Normalise SKUs, location codes, carrier references before prompting.
+- Frequency decides cheapness: tokenizer built pre-training from corpus stats; rare domain terms fragment. Test sovereign/Indic model claims by tokenizer representation, not benchmarks alone. Script ≠ language (transliterated Indic in Latin script works from online volume).
+- Next-token is next-thing: DNA, image patches, navigation, chess. Line: transformer learns conditional sequence structure; language is richest training sequence.
+
+### Forward pass, context, cache, cost
+- Shifted prediction: N tokens → N shifted predictions in training forward pass; only final position is new at inference.
+- Three prices: fresh input, cached input, output (instructor example output ~5× input). Each turn resends history as input. Max output cap ≠ context size.
+- Three caches, don't conflate: KV cache (provider-internal prefix reuse), prompt caching (billing layer, short TTL ~1h in his example), memory file (permanent text harness reinserts, paid every time). Cache expiry ≠ retention/deletion — contract question.
+- Compaction control limited: fork earlier or manual compaction (extract, restart fresh as system prompt). Keep stable prefix unchanged for cache hits; working limit well under advertised max.
+
+### Training, scaling, alignment
+- Scaling laws as investment tool: fit small runs, extrapolate, compare cheaply. Chinchilla ~20 tokens/param old rule; instructor claimed modern ratios far higher (attribute). Compute ≈ 6×params×tokens FLOPs.
+- MoE: separate total vs active parameters (examples 7/384, 8/256 ≈3% active). Trap: quoting either as the other.
+- Pretraining has no intent: base model continues question with discussion. SFT = answering intent; preference tuning = taste/refusals/locale. Q&A JSON support bot = SFT material, not pretraining — likely trap.
+- RLHF: reward model from rankings, optimise against it. DPO: direct on preference pairs. Judge-generated preferences ≈ RLAIF. Guard/classifier model screening prompt is separate refusal layer.
+- Distillation: student mimics teacher outputs; reasoning-effort dials taught with matched short/medium/long traces — learned behaviour paid in output tokens.
+
+### Landscape / failure mechanisms
+- Hosting is governance: third-party-hosted open-weight ≠ self-hosted privacy. RAM/unified memory gates local deployment. Abliterated variants remove refusal and protection; over-refusal blocking legitimate work is enterprise risk.
+- Weakness mechanisms: spelling (token IDs hide letters), arithmetic (no lookup for novel numbers), confident errors (confident training text + compaction dropping correction). Hallucination as capability/context limit, not lying. Instructor dismissed lost-in-the-middle as outdated — attribute, verify on own benchmark.
+
+### Structured outputs / harness / enterprise
+- Tool call is structured text; each tool expands risk surface. Warehouse: read-only stock lookup and stock adjustment are different risk classes, never one permission.
+- Validation beyond schema: compile, functional, "does action land right" — business rules as executable flow. Weaker model failing schema complexity is a finding to report.
+- Same model, different agent = harness difference. FDE skill: decide what model controls vs must never control.
+- Enterprise shape: don't train agent on codebase; let it read code, generate architecture docs, human validates. Domain agents per team/system under orchestrator, restricted data cropped out. Standardise harness for same work; different work may justify different harnesses. Transfer: WMS/OMS/WCS agents, one orchestrator, site-standard rules.
+
+### Interview Q&A / traps
+- "Used a raw LLM?" Almost certainly not; chat = fine-tuned model in harness.
+- "Bigger context solves memory?" No: resent/billed, compaction discards, grounding + sub-agents win.
+- "Fine-tune on documents to teach knowledge?" SFT for behaviour/format; retrieval supplies facts.
+- "Same model, different performance?" Harness.
+- "Prompt caching a privacy feature?" No, cost/latency with TTL; retention contractual.
+- Portfolio: active project people use + variety > lines of code; MVP 1–3 must-have features, timebox, many finished variants.

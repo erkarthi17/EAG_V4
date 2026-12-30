@@ -52,3 +52,69 @@ RAG over warehouse SOPs and runbooks answers "how do we handle this exception?" 
 ## Assignment
 
 Agentic plugin running more than 2 iterations on a multi-step task, with demo and repo.
+
+## Depth additions (full transcript review, 30 Dec 2026)
+
+### Just-enough Python, why
+- Not to compete with coding agents: avoid helplessness when credits/provider/code fail in production. Read code, recognise parts, freeze execution.
+- `code.interact(local=locals())` live REPL at that point; Ctrl-D resumes, `exit()` ends. `pdb.set_trace()` stepping/breakpoints. Dev aids, not production observability.
+- Async: independent calls concurrent, total ≈ slowest not sum; parallel tests stop CI ballooning. Sequential dependencies stay sequential.
+- venv = reproducibility: pinned versions, isolated deletable project, same behaviour elsewhere. Unpinned = "works on my computer".
+
+### Emergence, reasoning, behaviour
+- Emergent = neither programmed nor directly trained (arithmetic, multitask, program synthesis after scale threshold); latent-heat phase-change analogy.
+- Counter: exact-match scoring makes progress look sudden; partial credit shows smoother improvement. Interview-safe: underlying gradual, usefulness jumps at exactness threshold for code/JSON/tool calls.
+- Instructor claimed emergence threshold fallen toward few-billion params (attribute). Local/open lag ~6 months (attribute, verify).
+- In-context learning: examples teach naming/mapping/formatting, no weight update, temporary/context-bound.
+- Manual chain-of-thought scripting increasingly obsolete with reasoning models: give problem/context/constraints/budget. Hidden reasoning = capability vs auditability.
+- Test-time compute: more thinking is cost/latency dial, not automatically better.
+- Quantization normally post-training inference compression; training higher precision (BF16). MoE doesn't abolish emergence: router must learn expert selection.
+- Deployed model doesn't learn continuously from chats; providers train successor. Recursive self-improvement needs human alignment checking.
+- Dense text as image can cost fewer tokens (patch tokenisation) — measure, not universal trick.
+
+### What makes an agent
+- Tests: perceive environment, bounded decisions, act toward goal, persistence without per-step permission.
+- Environment not discovered magically: harness declares tools/documents/internet/permissions.
+- Explicit exclusions (spending, deleting) with narrow exceptions; destructive capability default off.
+- Raw LLM = single-response, no continuity/self-initiation. Chat products are agents around models.
+- Model never executes tool: emits name+arguments; harness validates/executes/records/returns observation.
+- Tool names/descriptions are control system; duplicate tools can be ranked by harness success statistics — learning in harness state, not weights.
+- Instructor claimed ~14 generic tools cover most general actions + domain skills (his framework, not standard).
+
+### RAG mechanics/traps
+- Embedding: variable text → fixed-dimension vector (e.g. 768); input ceiling model-specific, output dimension fixed.
+- Chunk by coherent topic first, size second. Mixed-topic page splits; coherent long doc splits only to fit model.
+- Index/query same embedding model; changing = re-embed/reindex everything, expensive migration. Answering LLM can change independently.
+- Flow: optional query rewrite → embed → nearest chunks → original text → synthesise or state evidence absent/outdated.
+- Retrieval locates evidence; top-k may miss, nearest ≠ correct. Grounding = traceability to document/page/paragraph.
+- FAISS/HNSW approximate search trades recall for speed; semantic finds conceptually related wording keyword misses.
+- RAG read-oriented: finds refund policy, can't process refund. Agent may contain RAG, fall back to web, then act.
+- Instructor: RAG won't disappear (private corpora can't all enter context); parametric fine-tuning poor replacement (costly, hard update). Codebase fixing: direct repo access + skills over indexing everything.
+
+### Harness/skills/architecture
+- Harness binds model/tools/RAG/memory/routing/budgets/approvals/debugging/human comms + execution environment/hardware.
+- Reasoning types: deductive (necessary), inductive (generalise), abductive (most plausible — warehouse diagnosis; confidence/evidence matter).
+- Working memory = live context; long-term memory is harness owner's job: decide what survives compaction in documents, don't trust summarisation.
+- Tool = function. Skill = manual around tools (when/when not/order/scripts/assets/versions/routing). MCP = standard exposure; skill can exist without MCP.
+- Don't expose thousands of APIs: skill description first, full manual on relevance, sub-agent gets curated top tools + lookup. Else descriptions eat context.
+- Deterministic work needs no agent. Single agent: small toolset/few iterations. Multi-agent justified by complexity/duration/separation, not fashion.
+- Contradictory sub-agents = harness problem: manager owns decomposition/synthesis. Fixed graph with LLM nodes still non-deterministic, subsystem not fully autonomous.
+- Observability/evals separate layer: traces, token use. Instructor claimed tracing may be legally required — verify jurisdiction.
+- A2A agent-to-agent, A2UI agent-generated UI; neither replaces MCP.
+
+### Manual loop details
+- System-prompt tool definitions don't execute; first reply may be only structured request.
+- Each iteration resends system prompt + growing conversation; append-and-resend is loop memory.
+- Strip code fences, validate shape; provider schema helps, harness validation/retry still expected.
+- Temperature zero for predictable tool formatting; provider formats differ, concept same.
+- Demo cap six iterations. Max iterations, token budget, definition of done are safety controls.
+
+### Interview Q&A/traps + warehouse
+- "LLM calls function?" No, proposes; harness executes.
+- "Swap embedding model later?" Only reindex; budget migration.
+- "RAG dead, context huge?" No: private scale, freshness, permissions, cost, traceability.
+- "Skill or MCP?" Recipe vs utensils.
+- "Multi-agent when?" Separation/parallelism/permissions/duration outweigh coordination.
+- "Guardrails where?" Alignment shapes, prompt guides, enforceable limits in harness.
+- Trap: calling every chatbot agent / retrieval autonomous. Ask perceive/decide/change.
+- Warehouse: chunk SOPs by exception type not PDF page; embedding model = long-lived commitment; deterministic allocation arithmetic, RAG procedure, agent only to act; operational tool names; stock adjustments/deletions default denied; approval consequential writes; tool-success stats; trace decisions; sensitive ERP guardrails are FDE responsibility.

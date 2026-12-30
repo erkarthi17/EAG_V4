@@ -1,6 +1,6 @@
 # EAG V4 One-Pager — Interview Prep (Sessions 1–4)
 
-**Author:** KK (Karthick Kannan) · **Last updated:** 29 December 2026 · Read in ~10 minutes.
+**Author:** KK (Karthick Kannan) · **Last updated:** 30 December 2026 · Read in ~10 minutes.
 Fuller notes: [`sessions/`](sessions/) · Process: [`README.md`](README.md)
 
 ## The cross-session spine
@@ -88,3 +88,11 @@ Five ideas repeat in every session — say these first in any interview:
 ## My FDE angle (say it plainly)
 
 11 years of warehouse/supply-chain systems (Blue Yonder WMS/Dispatcher, SAP/OMS/WCS integration) is the domain; EAG V4 is the agentic engineering layer on top. The pattern transfers directly: spec + owner rules, independent UAT, integration contracts, human approval on stock/financial writes, cost-aware design at operational scale. Build it, use it, evolve it — with a human feedback loop and a measurable outcome.
+
+## Depth layer (full transcript review, 30 Dec 2026)
+
+- **S1:** Gradient = direction not distance; loss need not hit zero; universal approximation ≠ delivery; embeddings model-specific (RAG puts retrieved text, not vector, in context); residuals retain, normalisation controls scale; decision log (owner/rationale/spec version); protect spec from implementers; tier CI tests by blast radius; silo agents by authority; traditional ML surrogates still win structured problems; deterministic vs agentic by rate of change.
+- **S2:** Surface form = token identity (normalise SKUs/codes); three prices (fresh/cached/output) and three caches (KV/prompt/memory file) — cache expiry ≠ retention; scaling laws as investment tool; MoE total ≠ active params; pretraining no intent, SFT answering, preference taste — Q&A JSON is SFT not pretraining; RLHF reward model vs DPO direct pairs vs RLAIF judges; same model different agent = harness; domain agents + orchestrator, standardise harness for same work.
+- **S3:** Agent tests perceive/decide/act/persist; model proposes, harness executes; RAG chunk by topic, embedding model change = full reindex, nearest ≠ correct, RAG reads agent acts; skill manual vs MCP exposure; multi-agent only when separation outweighs coordination; loop resends growing context, temperature zero, iteration/budget/done are safety controls.
+- **S4:** MCP kills N×M connectors, is protocol not middleware, no central host; one client↔one server namespaces tool names; not needed for one local function; MCP application vs A2A agent, REST stays behind; LLM never speaks MCP; selective exposure is security; stateless design (no server-memory state, instructor's 2026 revision claim — verify); caller token vs API token; four error cases (schema→allowed values, not found→discovery tool, permission→do not retry, down→confirm write didn't happen); consumer contract tests incl. no token leak; deferred loading is architect principle not MCP feature.
+- **Extra one-liners:** "Agents accelerate production; spec, independent tests and decision ownership make it delivery." · "Cache is cost, retention is contract." · "Skill is recipe, MCP is utensils, harness is kitchen rules." · "Permissions server, approval harness, secrets server."

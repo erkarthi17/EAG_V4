@@ -77,3 +77,68 @@ Refinements:
 - Transport: stdio local, streamable HTTP remote, JSON-RPC underneath, OAuth 2.1 for remote auth.
 
 Interview one-liner: "MCP separates the agent harness from tool implementation: the server advertises well-described tools/resources/prompts, the LLM selects, the client/harness enforces permissions and approvals, and the server executes against the application."
+
+## Depth additions (full transcript review, 30 Dec 2026)
+
+### Why MCP exists: N×M problem
+- Before: bespoke connector per agent×application, every app change broke connectors, integration middlemen industry. MCP: owner publishes one server, agent carries one client, shared protocol. Instructor traced Anthropic Nov 2024 open standard, later Linux Foundation — adoption because nobody owns commercially (attribute).
+- MCP has no intelligence, no central host; not router/gateway/aggregator product. Shared language; LLM proposes, harness executes. Trap: middleware product vs protocol.
+- One client ↔ one server; one server ↔ many clients. Host runs several clients (own URL/token/context each); identical tool names across servers don't clash — client is namespace.
+
+### When MCP not needed
+- Trigger is tool count + external ownership, not agent count. One local function: agent file. Internal standardised API one team: adds nothing. Earns place when tools multiply/cross boundaries/maintained by others.
+- No provider MCP but API exists: wrap API in own server (instructor: minutes, decorator one line).
+- Works without LLM: deterministic UI calls tools directly, loses model selection, hardcoded logic.
+
+### Neighbouring protocols
+- MCP vs A2A: agent→application vs agent→agent. Routing via vendor agent adds cost.
+- MCP vs REST/OpenAPI: not backend replacement; REST stays behind server, MCP agent-facing layer, consumers don't read vendor docs.
+- MCP vs gRPC: same RPC idea, different constraint; robotics sub-ms gRPC, agent calls tolerate JSON.
+- Granularity split by product/domain, not mega-server.
+
+### Call flow
+- LLM never speaks MCP: emits tool name+arguments; harness converts to client call, JSON-RPC, server runs function, result back. Swap server changes capabilities, agent untouched; thin adapter between providers, both JSON schema.
+- Connect → list_tools (names/descriptions/schemas) → select → call with id matching reply → result/error into context. Runtime discovery surfaces provider changes/deprecations immediately.
+- Selective exposure is security: only decorated functions tools; internal helpers invisible. Never expose function whose existence helps attacker.
+- Resources need URI (e.g. policy://refund), fixed shareable artefacts; tools compute/act. Prompt templates rarely used.
+- Pass results un-sugarcoated; harness paraphrasing introduces errors. Limiting which data caller reaches is authorisation, not editing.
+
+### Transports / stateless shift
+- stdio: child process local, one client, no login, JSON line each way. Streamable HTTP: elsewhere, many clients, token every request, long/streaming. Harness chooses by server location; LLM knows nothing transports/tokens.
+- Instructor stressed July 2026 revision ("MCP 2.4") breaking pre-revision examples — attribute, verify versions before quoting. Old initialize handshake session pinned to one replica behind load balancer; new stateless any replica any request.
+- Design consequence: no conversational state in server memory; persist in application/database or agent context.
+
+### Two tokens, three enforcement points
+- Caller token: who/role/scopes, harness attaches from logged-in user. API token: server to backend. Same harness different role different token — accountant vs storekeeper different data identical agent.
+- Recite: permissions server, approval harness, secrets server. Hardcoded tokens demo shortcut; production OAuth 2.1. No token 401; valid insufficient scope permission denied.
+- Approval need not real-time: notify, queue, approve later, execute.
+
+### Error handling: four architect cases
+Coding agent skips unless told — naming them is FDE move:
+1. Schema mismatch → return allowed values, model self-corrects.
+2. Entity not found → say so + point to discovery tool (list, retry real id). Bare 404 teaches nothing.
+3. Permission denied → explicitly do not retry, tell user. Else models loop.
+4. System down → reads may retry (demo three); writes confirm not happened before retry — money-transfer rule check balance before paying again.
+Gate order demo: approval → token → schema → permission → backend.
+
+### Contract tests practice
+- Consumer-written, third-party too, providers change without notice. Schedule + version/identity change; instructor: halt app rather than silently broken integration.
+- Assertions: names/schemas unchanged; read-only marked and genuinely can't write; create-then-read-back; missing entity helpful guidance; invalid enum refused; write attempted exactly once; no token leaks error text. Maps rename/optional field/dropped permission/shortened error.
+- Deprecated tool: shim replacement, override error guidance, or write own; customer never sees raw failure.
+
+### Deferred loading deeper
+- Architect principle, not MCP feature: harness catalogue, model sees search + generic call, schema only matches. Definitions resent every loop step, upfront taxes every turn.
+- Don't bother handful tools; search overhead pays as catalogue grows.
+- Search quality = names/descriptions. Fix order cost: synonyms/keywords, keyword dictionaries, semantic embedding search, small router model. Each costs more than tokens saved potentially.
+
+### UI/operations
+- Prefab UI (instructor compared A2UI) adjacent not part MCP: declarative components chart/slider/approval card, host renders, not HTML.
+- Removes integration toil not operations: autoscaling/rate limits/downtime provider problem; can't guarantee third-party uptime.
+
+### Interview Q&A/traps + warehouse
+- "MCP server install middle?" No protocol; servers owners, clients host.
+- "MCP or A2A?" Application vs agent. "MCP or REST?" Agent-facing standard front, REST behind.
+- "Who picks tool?" LLM names/descriptions/schemas. "Safety?" Harness approval + server permissions, never prompt.
+- "Why stateless?" Sessions pin replica; stateless scales horizontally.
+- "Provider renamed tool overnight?" Runtime discovery new list; contract tests catch; shim/adapt.
+- Warehouse line: one MCP server per system record WMS/OMS/WCS/carrier owned each team, read/write separated, stock adjustments harness approval idempotent writes, contract tests every server vendor upgrade can't silently break inventory truth.

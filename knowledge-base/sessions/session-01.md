@@ -50,3 +50,51 @@ A WMS implementation already runs this SDLC: functional spec + owner rules ("inv
 ## Assignment
 
 Chrome extension plugin plus a YouTube demo.
+
+## Depth additions (full transcript review, 30 Dec 2026)
+
+### Model foundations, deeper
+- Gradient gives direction/relative strength, not exact distance to optimum; learning rate scales correction, overshoot risk across billions of parameters.
+- Loss need not reach zero: language has multiple plausible continuations; soft targets can beat forced one-hot confidence.
+- Universal approximation is existence, not delivery: says nothing about data, trainability, inference cost.
+- Transformers won by removing four bottlenecks (per-modality architectures, labelled data, scaling, short context); self-supervised prediction turned raw text/images into signal.
+- Everything becomes a sequence of numbers: token IDs, image patches, mel-spectrograms, frames, time-series. "Omni" = modality encoders into shared representations, not human-like understanding.
+- Embeddings start static, attention makes them contextual (river vs financial "bank"); many dimensions have no human label. Embedding spaces are model-specific — in RAG, retrieved *text* goes into context, not the vector. Common trap.
+- Q/K/V operationally: query·key dot products → softmax weights → weighted mixture of values. Multi-head = parallel learned projections, concatenated; heads are not pre-labelled topic compartments.
+- Residuals retain earlier representation if update is unhelpful; normalisation controls activation scale. Learnable scale/shift = concrete "fixed rule plus learnable loophole".
+- Softmax sensitive to logit scale: larger multiplier sharpens distribution.
+- Reasoning is distributed feature activation; interpretability can expose shortcuts/bias (face-based nurse/doctor example) to fix data/inputs.
+- Reasoning effort buys intermediate computation (cyclist/dog puzzle: instant 10 km vs correct 20 km) — paid tokens, not free intelligence.
+
+### Agentic SDLC, operating details
+- Instruction completeness > prompt tricks: defined terms, unambiguous objective, testable completion, know when to ask.
+- Tracker needs objective acceptance test + visible state per spec item; sign off against critic evidence, not every line.
+- Decision log: decision, owner, rationale, spec version — human-decided vs agent-inferred vs assumed.
+- Protect spec/owner rules from implementers; agents propose, never silently edit governing rules to pass. Scope drift starts as polish.
+- Smallest genuinely complete end-to-end MVP first; version spec as evidence arrives.
+- CI/CD is bottleneck: tier tests (fast deterministic every change, deep suites at gates). Label-format change ≠ inventory-allocation validation burden.
+- Convert review concerns (efficiency, licensing, memory, maintainability) into critic questions/benchmarks/tests. Correct code can fail owner rule on performance (instructor's tokenizer example).
+- Owner rules can be implementation preferences: language, latency ceiling, CPU budget. WMS: never adjust stock without approval; use existing integration contract.
+- One orchestrating/PM agent as human interface delegating to specialists; orchestrator itself needs permissions, budgets, notice board, independent verification.
+- Production debugging from evidence (logs/traces/timing); seniority = domain intuition directing search.
+- Planning mode is workflow choice, not guarantee; mode label ≠ permissions/stopping rules.
+- Instructor estimates (attribute, not benchmarks): undisciplined agent coding saves little after review; disciplined process maybe 40–50%. Don't promise 70–80%.
+
+### Deployment, cost, architecture
+- Building with agent ≠ deploying agentic product: subsidised subscription hides inference bill; enterprise RAG at scale costs real money.
+- Replacing people counts only at sustainable total cost; token budgets/routing/caps are business case.
+- Traditional ML still wins some problems: surrogate models for simulation/design scan (warehouse: demand, slotting, travel-time, labour planning).
+- Deterministic vs agentic by rate of change: fixed known packages → deterministic vision; continually new packaging → agentic/active learning.
+- Silo deployed agents by authority: stock enquiry ≠ stock adjustment ≠ carrier booking ≠ financial approval.
+- Frameworks compatible with, not substitute for, harness knowledge; graph orchestration + skills complementary.
+- Many copies of one model ≠ independent minds; identical settings reproduce identical mistakes.
+- Smaller/local models increase harness importance (routing, permissions, updates, observability).
+
+### Interview Q&A / traps
+- "Make LLM deterministic?" Wrong goal: model probabilistic where judgement helps; tools/tests/permissions/acceptance deterministic.
+- "Probabilistic test agent validates how?" Test selection may be probabilistic; executed assertions deterministic.
+- "One strong agent do everything?" Conflicting incentives/permissions; separation = independent evidence, limited blast radius.
+- "Why harness if framework exists?" Debug, optimise, secure, replace framework.
+- "Senior engineer differentiator?" Domain common sense agents miss; know which practice to demand and verify.
+- "FDE vs SDLC architect?" FDE owns one customer system end-to-end; SDLC lead coordinates several FDEs/specs/budgets/evidence.
+- One-liner: "Agents accelerate production; specifications, independent tests and decision ownership determine whether that speed becomes delivery."
